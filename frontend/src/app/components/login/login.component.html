@@ -1,0 +1,22 @@
+<div class="login-container">
+  <h2>Employee Login</h2>
+  <div class="form-wrapper">
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input 
+        type="text" 
+        id="email" 
+        [(ngModel)]="email" 
+        class="form-control" 
+        placeholder="Enter any value (testing)"
+      >
+    </div>
+    
+    <button (click)="login()" class="btn-primary">Proceed to Form</button>
+    
+    <div class="hr-section">
+      <p>Are you an HR Admin?</p>
+      <a routerLink="/hr-login" class="hr-link">HR Login</a>
+    </div>
+  </div>
+</div>

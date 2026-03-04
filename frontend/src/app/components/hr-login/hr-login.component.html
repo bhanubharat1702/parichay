@@ -1,0 +1,17 @@
+<div class="login-container">
+  <h2>HR Admin Login</h2>
+  <div class="form-wrapper">
+    <form (ngSubmit)="login()">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" [(ngModel)]="username" name="username" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" [(ngModel)]="password" name="password" class="form-control" required>
+      </div>
+      
+      <button type="submit" class="btn-primary" [disabled]="!username || !password">Login</button>
+    </form>
+  </div>
+</div>

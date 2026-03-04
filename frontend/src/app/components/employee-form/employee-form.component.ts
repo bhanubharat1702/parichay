@@ -1,0 +1,236 @@
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { NgForm } from '@angular/forms';
+import { EmployeeService } from '../../services/employee.service';
+
+@Component({
+  selector: 'app-employee-form',
+  templateUrl: './employee-form.component.html',
+  styleUrls: ['./employee-form.component.css']
+})
+export class EmployeeFormComponent implements OnInit {
+  @ViewChild('empForm') empForm!: NgForm;
+  
+  currentStep = 1;
+  
+  employee: any = {
+    fullName: '',
+    email: '',
+    personalEmail: '',
+    phoneNumber: '',
+    city: '',
+    state: '',
+    degree: '',
+    specialization: '',
+    college: '',
+    graduationCity: '',
+    familyMembersCount: 0,
+    familyRelations: [],
+    nativeCity: '',
+    currentCity: '',
+    technicalSkills: ['', ''],
+    nonTechnicalSkills: ['', ''],
+    biggestAchievement: '',
+    fictionalCharacter: '',
+    fictionalCharacterReason: '',
+    linkedinUrl: '',
+    profileImageBase64: ''
+  };
+
+  linkedinId: string = '';
+  employeeId: number | null = null;
+  isApproved: boolean = false;
+  showDomainWarning: boolean = false;
+  
+  constructor(private employeeService: EmployeeService, private router: Router) {}
+
+  ngOnInit() {
+    const email = localStorage.getItem('userEmail');
+    
+    if (email === null) {
+      this.router.navigate(['/login']);
+      return;
+    }
+    
+    if (!email.endsWith('@intellectdesign.com')) {
+      this.showDomainWarning = true;
+    }
+    
+    this.employee.email = email;
+
+    this.employeeService.getEmployeeByEmail(email).subscribe({
+      next: (data) => {
+        if (data) {
+          this.employee = data;
+          this.employeeId = data.id;
+          
+          // Parse LinkedIn ID
+          if (this.employee.linkedinUrl) {
+            const parts = this.employee.linkedinUrl.split('/in/');
+            if (parts.length > 1) {
+              this.linkedinId = parts[1];
+            }
+          }
+          
+          // Ensure arrays are initialized if null
+          if (!this.employee.familyRelations) this.employee.familyRelations = [];
+          if (!this.employee.technicalSkills) this.employee.technicalSkills = ['', ''];
+          if (!this.employee.nonTechnicalSkills) this.employee.nonTechnicalSkills = ['', ''];
+          
+          // Check status
+          if (this.employee.status === 'APPROVED') {
+            this.isApproved = true;
+          }
+        }
+      },
+      error: (err) => {
+        // 404 or other error means new user or fetch failed
+        // We assume new user and keep default empty form with email set
+        console.log('New user or fetch error', err);
+      }
+    });
+  }
+
+  goToStep(step: number) {
+    this.currentStep = step;
+    window.scrollTo(0, 0);
+  }
+
+  nextStep() {
+    if (this.currentStep < 7) {
+      this.currentStep++;
+      window.scrollTo(0, 0);
+    }
+  }
+
+  prevStep() {
+    if (this.currentStep > 1) {
+      this.currentStep--;
+      window.scrollTo(0, 0);
+    }
+  }
+
+  isCurrentStepValid(): boolean {
+    switch (this.currentStep) {
+      case 1:
+        const basicValid = !!this.employee.fullName && !!this.employee.personalEmail && !!this.employee.phoneNumber && !!this.employee.city && !!this.employee.state;
+        if (!basicValid) return false;
+        
+        // Personal Email Validation
+        if (this.employee.personalEmail === this.employee.email) {
+          // Ideally show error message, but for now just return false or rely on template error
+          // Assuming user will notice
+          return false; 
+        }
+        return true;
+      case 2:
+        return !!this.employee.degree && !!this.employee.specialization && !!this.employee.college && !!this.employee.graduationCity;
+      case 3:
+        const relationsValid = this.employee.familyMembersCount > 0 ? this.employee.familyRelations.every((r: string) => !!r) : true;
+        const skillsValid = this.employee.technicalSkills.every((s: string) => !!s) && this.employee.nonTechnicalSkills.every((s: string) => !!s);
+        return !!this.employee.familyMembersCount && relationsValid && !!this.employee.nativeCity && !!this.employee.currentCity && skillsValid;
+      case 4:
+        if (!this.employee.biggestAchievement) return false;
+        // Word count validation (max 30 words)
+        const wordCount = this.employee.biggestAchievement.trim().split(/\s+/).length;
+        return wordCount <= 30;
+      case 5:
+        return !!this.employee.fictionalCharacter && !!this.employee.fictionalCharacterReason;
+      case 6:
+        return !!this.linkedinId; // Image is optional but good to have
+      default:
+        return true;
+    }
+  }
+
+  onFamilyCountChange() {
+    const count = this.employee.familyMembersCount;
+    if (count < 0) return;
+    
+    const currentRelations = this.employee.familyRelations;
+    
+    // Ensure "Me" is the first element if count > 0
+    if (count > 0) {
+      if (currentRelations.length === 0) {
+        currentRelations.push('Me');
+      } else if (currentRelations[0] !== 'Me') {
+        currentRelations[0] = 'Me';
+      }
+    }
+
+    if (count > currentRelations.length) {
+      for (let i = currentRelations.length; i < count; i++) {
+        currentRelations.push('');
+      }
+    } else {
+      currentRelations.splice(count);
+    }
+  }
+
+  copyNativeCity(event: any) {
+    if (event.target.checked) {
+      this.employee.currentCity = this.employee.nativeCity;
+    }
+  }
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.employee.profileImageBase64 = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  trackByIndex(index: number, obj: any): any {
+    return index;
+  }
+
+  onAchievementInput(event: any) {
+    const text = event.target.value;
+    // Split by whitespace
+    const words = text.trim().split(/\s+/);
+    
+    if (words.length > 30) {
+      // If we have more than 30 words, truncate to the first 30
+      // We join them back with spaces
+      const truncated = words.slice(0, 30).join(' ');
+      
+      // Update the model and the input value
+      this.employee.biggestAchievement = truncated;
+      event.target.value = truncated;
+      
+      // Prevent further input
+      event.preventDefault();
+    }
+  }
+
+  submitForm() {
+    // Construct full LinkedIn URL
+    this.employee.linkedinUrl = `https://www.linkedin.com/in/${this.linkedinId}`;
+    
+    if (this.employeeId) {
+      this.employeeService.updateEmployee(this.employeeId, this.employee).subscribe({
+        next: () => {
+          alert('Form updated successfully!');
+        },
+        error: (err) => {
+          console.error('Update failed', err);
+          alert('Failed to update form. Please try again.');
+        }
+      });
+    } else {
+      this.employeeService.createEmployee(this.employee).subscribe({
+        next: () => {
+          this.router.navigate(['/thank-you']);
+        },
+        error: (err) => {
+          console.error('Submission failed', err);
+          alert('Failed to submit form. Please try again.');
+        }
+      });
+    }
+  }
+}

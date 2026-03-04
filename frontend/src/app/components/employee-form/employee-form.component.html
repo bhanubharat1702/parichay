@@ -1,0 +1,343 @@
+<div class="page-container">
+  <div *ngIf="isApproved" class="approval-message" style="text-align: center; margin-top: 50px;">
+    <div style="background-color: #d4edda; color: #155724; padding: 20px; border-radius: 5px; border: 1px solid #c3e6cb;">
+      <h2>Application Approved</h2>
+      <p>Admin approved. Thanks for filling the form.</p>
+    </div>
+  </div>
+
+  <div class="stepper-container" *ngIf="!isApproved">
+    <div class="stepper">
+      <div class="step" [class.active]="currentStep === 1" (click)="goToStep(1)">1. Personal</div>
+      <div class="step" [class.active]="currentStep === 2" (click)="goToStep(2)">2. Education</div>
+      <div class="step" [class.active]="currentStep === 3" (click)="goToStep(3)">3. Family & Skills</div>
+      <div class="step" [class.active]="currentStep === 4" (click)="goToStep(4)">4. Achievement</div>
+      <div class="step" [class.active]="currentStep === 5" (click)="goToStep(5)">5. Character</div>
+      <div class="step" [class.active]="currentStep === 6" (click)="goToStep(6)">6. Profile</div>
+      <div class="step" [class.active]="currentStep === 7" (click)="goToStep(7)">7. Preview</div>
+    </div>
+  </div>
+
+  <div class="form-content" *ngIf="!isApproved">
+    <form #empForm="ngForm" (ngSubmit)="submitForm()">
+      <div *ngIf="currentStep === 1" class="form-section">
+        <h2>1. Personal Details</h2>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="text" [(ngModel)]="employee.email" name="email" class="form-control" readonly>
+          <small class="text-danger" *ngIf="showDomainWarning">
+            Unauthorized access.
+          </small>
+        </div>
+
+        <div class="row">
+          <div class="col form-group">
+            <label>Full Name</label>
+            <input type="text" [(ngModel)]="employee.fullName" name="fullName" class="form-control" placeholder="e.g. John Doe">
+            <small class="form-text text-muted">Example: John Doe</small>
+          </div>
+          <div class="col form-group">
+            <label>Phone Number</label>
+            <input type="text" [(ngModel)]="employee.phoneNumber" name="phoneNumber" class="form-control" placeholder="e.g. 9876543210">
+            <small class="form-text text-muted">Example: 9876543210</small>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col form-group">
+            <label>Personal Email</label>
+            <input type="text" [(ngModel)]="employee.personalEmail" name="personalEmail" class="form-control" placeholder="e.g. john.doe@gmail.com">
+            <small class="form-text text-muted">Example: john.doe@gmail.com</small>
+            <small class="text-danger" *ngIf="employee.personalEmail && employee.personalEmail === employee.email">
+              Personal email cannot be the same as official email.
+            </small>
+          </div>
+          <div class="col form-group">
+            <label>City</label>
+            <input type="text" [(ngModel)]="employee.city" name="city" class="form-control" placeholder="e.g. Mumbai">
+            <small class="form-text text-muted">Example: Mumbai</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>State</label>
+          <input type="text" [(ngModel)]="employee.state" name="state" class="form-control" placeholder="e.g. Maharashtra">
+          <small class="form-text text-muted">Example: Maharashtra</small>
+        </div>
+      </div>
+
+      <div *ngIf="currentStep === 2" class="form-section">
+        <h2>2. Education</h2>
+
+        <div class="row">
+          <div class="col form-group">
+            <label>Degree</label>
+            <input type="text" [(ngModel)]="employee.degree" name="degree" class="form-control" placeholder="e.g. B.Tech">
+            <small class="form-text text-muted">Example: B.Tech</small>
+          </div>
+          <div class="col form-group">
+            <label>Specialization</label>
+            <input type="text" [(ngModel)]="employee.specialization" name="specialization" class="form-control" placeholder="e.g. Computer Science">
+            <small class="form-text text-muted">Example: Computer Science</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>College</label>
+          <input type="text" [(ngModel)]="employee.college" name="college" class="form-control" placeholder="e.g. IIT Bombay">
+          <small class="form-text text-muted">Example: IIT Bombay</small>
+        </div>
+
+        <div class="form-group">
+          <label>Graduation City</label>
+          <input type="text" [(ngModel)]="employee.graduationCity" name="graduationCity" class="form-control" placeholder="e.g. Mumbai">
+          <small class="form-text text-muted">Example: Mumbai</small>
+        </div>
+      </div>
+
+      <div *ngIf="currentStep === 3" class="form-section">
+        <h2>3. Family, Location & Skills</h2>
+
+        <div class="form-group">
+          <label>Family Members Count</label>
+          <input type="number" [(ngModel)]="employee.familyMembersCount" name="familyMembersCount" (change)="onFamilyCountChange()" class="form-control" placeholder="e.g. 4">
+          <small class="form-text text-muted">Example: 4</small>
+        </div>
+
+        <div *ngFor="let rel of employee.familyRelations; let i = index; trackBy: trackByIndex" class="form-group">
+          <label>Family Member {{ i + 1 }} Relation</label>
+          <input type="text" [(ngModel)]="employee.familyRelations[i]" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'" placeholder="e.g. Father">
+          <small class="form-text text-muted" *ngIf="!(i === 0 && employee.familyRelations[0] === 'Me')">Example: Father</small>
+        </div>
+
+        <div class="row">
+          <div class="col form-group">
+            <label>Native City</label>
+            <input type="text" [(ngModel)]="employee.nativeCity" name="nativeCity" class="form-control" placeholder="e.g. Pune">
+            <small class="form-text text-muted">Example: Pune</small>
+          </div>
+          <div class="col form-group">
+            <label>Current City</label>
+            <input type="text" [(ngModel)]="employee.currentCity" name="currentCity" class="form-control" placeholder="e.g. Bangalore">
+            <small class="form-text text-muted">Example: Bangalore</small>
+          </div>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="copyCity" (change)="copyNativeCity($event)">
+          <label for="copyCity">Same as Native City</label>
+        </div>
+
+        <div class="form-group">
+          <label>Technical Skills</label>
+          <div class="row">
+            <input type="text" [(ngModel)]="employee.technicalSkills[0]" name="techSkill1" class="form-control col" placeholder="e.g. Java">
+            <input type="text" [(ngModel)]="employee.technicalSkills[1]" name="techSkill2" class="form-control col" placeholder="e.g. Angular">
+          </div>
+          <small class="form-text text-muted">Example: Java, Angular</small>
+        </div>
+
+        <div class="form-group">
+          <label>Interpersonal Skills</label>
+          <div class="row">
+            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[0]" name="nonTechSkill1" class="form-control col" placeholder="e.g. Leadership">
+            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[1]" name="nonTechSkill2" class="form-control col" placeholder="e.g. Communication">
+          </div>
+          <small class="form-text text-muted">Example: Leadership, Communication</small>
+        </div>
+      </div>
+
+      <div *ngIf="currentStep === 4" class="form-section">
+        <h2>4. Biggest Achievement</h2>
+        <div class="form-group">
+          <label>Biggest Achievement (Max 30 words)</label>
+          <textarea [(ngModel)]="employee.biggestAchievement" (input)="onAchievementInput($event)" name="biggestAchievement" rows="4" class="form-control" placeholder="e.g. Led a team of 5 developers to deliver a critical project ahead of schedule."></textarea>
+          <small class="form-text text-muted">Example: Led a team of 5 developers to deliver a critical project ahead of schedule.</small>
+          <small class="text-danger" *ngIf="employee.biggestAchievement && employee.biggestAchievement.trim().split(' ').length > 30">
+            Word count exceeded: {{ employee.biggestAchievement.trim().split(' ').length }}/30
+          </small>
+        </div>
+      </div>
+
+      <div *ngIf="currentStep === 5" class="form-section">
+        <h2>5. Fictional Character</h2>
+        <div class="row">
+          <div class="col form-group">
+            <label>Fictional Character</label>
+            <input type="text" [(ngModel)]="employee.fictionalCharacter" name="fictionalCharacter" class="form-control" placeholder="e.g. Iron Man">
+            <small class="form-text text-muted">Example: Iron Man</small>
+          </div>
+          <div class="col form-group">
+            <label>Reason</label>
+            <input type="text" [(ngModel)]="employee.fictionalCharacterReason" name="fictionalCharacterReason" class="form-control" placeholder="e.g. Technological genius">
+            <small class="form-text text-muted">Example: Technological genius</small>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="currentStep === 6" class="form-section">
+        <h2>6. Profile</h2>
+        <div class="form-group">
+          <label>LinkedIn Profile</label>
+          <div class="input-group" style="display: flex; align-items: center;">
+            <span class="input-group-text" style="padding: 0.5rem; background: #eee; border: 1px solid #ced4da; border-right: none;">www.linkedin.com/in/</span>
+            <input type="text" [(ngModel)]="linkedinId" name="linkedinId" class="form-control" style="border-left: none; border-radius: 0 4px 4px 0;" placeholder="e.g. johndoe123">
+          </div>
+          <small class="form-text text-muted">Example: johndoe123</small>
+        </div>
+
+        <div class="form-group">
+          <label>Profile Image</label>
+          <input type="file" (change)="onFileSelected($event)" accept="image/*" class="form-control">
+          <div *ngIf="employee.profileImageBase64" style="margin-top: 10px;">
+            <img [src]="employee.profileImageBase64" class="preview-image" alt="Profile Preview">
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="currentStep === 7" class="form-section preview-section">
+        <h2>7. Preview & Edit Data</h2>
+        <p>Review your details below. You can edit any field directly here before submitting.</p>
+
+        <div class="preview-group">
+          <h3>Personal Details</h3>
+          <div class="row">
+            <div class="col form-group">
+              <label>Full Name</label>
+              <input type="text" [(ngModel)]="employee.fullName" name="previewFullName" class="form-control">
+            </div>
+            <div class="col form-group">
+              <label>Phone</label>
+              <input type="text" [(ngModel)]="employee.phoneNumber" name="previewPhone" class="form-control">
+            </div>
+          </div>
+          <div class="row">
+            <div class="col form-group">
+              <label>Personal Email</label>
+              <input type="text" [(ngModel)]="employee.personalEmail" name="previewPersonalEmail" class="form-control">
+            </div>
+            <div class="col form-group">
+              <label>City</label>
+              <input type="text" [(ngModel)]="employee.city" name="previewCity" class="form-control">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>State</label>
+            <input type="text" [(ngModel)]="employee.state" name="previewState" class="form-control">
+          </div>
+        </div>
+
+        <div class="preview-group">
+          <h3>Education</h3>
+          <div class="row">
+            <div class="col form-group">
+              <label>Degree</label>
+              <input type="text" [(ngModel)]="employee.degree" name="previewDegree" class="form-control">
+            </div>
+            <div class="col form-group">
+              <label>Specialization</label>
+              <input type="text" [(ngModel)]="employee.specialization" name="previewSpecialization" class="form-control">
+            </div>
+          </div>
+          <div class="row">
+            <div class="col form-group">
+              <label>College</label>
+              <input type="text" [(ngModel)]="employee.college" name="previewCollege" class="form-control">
+            </div>
+            <div class="col form-group">
+              <label>Graduation City</label>
+              <input type="text" [(ngModel)]="employee.graduationCity" name="previewGradCity" class="form-control">
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-group">
+          <h3>Family & Skills</h3>
+          <div class="row">
+            <div class="col form-group">
+              <label>Family Count</label>
+              <input type="number" [(ngModel)]="employee.familyMembersCount" name="previewFamilyCount" (change)="onFamilyCountChange()" class="form-control">
+            </div>
+            <div class="col form-group">
+              <label>Native City</label>
+              <input type="text" [(ngModel)]="employee.nativeCity" name="previewNativeCity" class="form-control">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Current City</label>
+            <input type="text" [(ngModel)]="employee.currentCity" name="previewCurrentCity" class="form-control">
+          </div>
+          
+          <div class="form-group" *ngIf="employee.familyMembersCount > 0">
+             <label>Family Relations</label>
+             <div *ngFor="let rel of employee.familyRelations; let i = index; trackBy: trackByIndex" style="margin-bottom: 0.5rem;">
+               <input type="text" [(ngModel)]="employee.familyRelations[i]" name="previewRel{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'" placeholder="Relation {{i+1}}">
+             </div>
+          </div>
+
+          <div class="form-group">
+            <label>Technical Skills</label>
+            <div class="row">
+              <input type="text" [(ngModel)]="employee.technicalSkills[0]" name="previewTech1" class="form-control col" placeholder="Skill 1">
+              <input type="text" [(ngModel)]="employee.technicalSkills[1]" name="previewTech2" class="form-control col" placeholder="Skill 2">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Interpersonal Skills</label>
+            <div class="row">
+              <input type="text" [(ngModel)]="employee.nonTechnicalSkills[0]" name="previewNonTech1" class="form-control col" placeholder="Skill 1">
+              <input type="text" [(ngModel)]="employee.nonTechnicalSkills[1]" name="previewNonTech2" class="form-control col" placeholder="Skill 2">
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-group">
+          <h3>Achievements & Character</h3>
+          <div class="form-group">
+            <label>Achievement (Max 30 words)</label>
+            <textarea [(ngModel)]="employee.biggestAchievement" name="previewAchievement" rows="2" class="form-control"></textarea>
+             <small class="text-danger" *ngIf="employee.biggestAchievement && employee.biggestAchievement.trim().split(' ').length > 30">
+               Word count exceeded: {{ employee.biggestAchievement.trim().split(' ').length }}/30
+             </small>
+          </div>
+          <div class="row">
+            <div class="col form-group">
+              <label>Fictional Character</label>
+              <input type="text" [(ngModel)]="employee.fictionalCharacter" name="previewCharacter" class="form-control">
+            </div>
+            <div class="col form-group">
+              <label>Reason</label>
+              <input type="text" [(ngModel)]="employee.fictionalCharacterReason" name="previewReason" class="form-control">
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-group">
+          <h3>Profile</h3>
+          <div class="form-group">
+            <label>LinkedIn Profile</label>
+             <div class="input-group" style="display: flex; align-items: center;">
+               <span class="input-group-text" style="padding: 0.5rem; background: #eee; border: 1px solid #ced4da; border-right: none;">www.linkedin.com/in/</span>
+               <input type="text" [(ngModel)]="linkedinId" name="previewLinkedinId" class="form-control" style="border-left: none; border-radius: 0 4px 4px 0;" placeholder="username">
+             </div>
+          </div>
+          <div class="form-group">
+            <label>Profile Image</label>
+            <div *ngIf="employee.profileImageBase64">
+              <img [src]="employee.profileImageBase64" class="preview-image" alt="Profile Preview">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-success" style="width:100%; margin-top:2rem;">Submit Application</button>
+      </div>
+
+      <div class="nav-buttons">
+        <button type="button" class="btn-secondary" (click)="prevStep()" [disabled]="currentStep === 1">Previous</button>
+        <button type="button" class="btn-primary" (click)="nextStep()" [disabled]="currentStep === 7">Next</button>
+      </div>
+    </form>
+  </div>
+</div>

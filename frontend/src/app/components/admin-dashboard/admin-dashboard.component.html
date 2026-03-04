@@ -1,0 +1,410 @@
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="brand">Admin</div>
+    <nav class="nav">
+      <button class="nav-item" [class.active]="activeNav === 'dashboard'" (click)="setActive('dashboard')">Dashboard</button>
+      <button class="nav-item" [class.active]="activeNav === 'pending'" (click)="setActive('pending')">Pending</button>
+      <button class="nav-item" [class.active]="activeNav === 'approved'" (click)="setActive('approved')">Approved</button>
+      <button class="nav-item" [class.active]="activeNav === 'rejected'" (click)="setActive('rejected')">Rejected</button>
+      <button class="nav-item logout" (click)="logout()">Logout</button>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div *ngIf="loading" class="state">Loading...</div>
+    <div *ngIf="!loading && errorMessage" class="state error">{{ errorMessage }}</div>
+
+    <ng-container *ngIf="!loading && !errorMessage">
+      <section *ngIf="activeNav === 'dashboard'" class="dashboard">
+        <div class="cards">
+          <div class="card">
+            <div class="card-label">Total Forms Filled</div>
+            <div class="card-value">{{ totalForms }}</div>
+          </div>
+          <div class="card clickable" (click)="setActive('pending')">
+            <div class="card-label">Pending Forms</div>
+            <div class="card-value">{{ pendingForms }}</div>
+          </div>
+          <div class="card clickable" (click)="setActive('approved')">
+            <div class="card-label">Approved Forms</div>
+            <div class="card-value">{{ approvedForms }}</div>
+          </div>
+          <div class="card clickable" (click)="setActive('rejected')">
+            <div class="card-label">Rejected Forms</div>
+            <div class="card-value">{{ rejectedForms }}</div>
+          </div>
+        </div>
+
+        <div class="recent-users">
+          <h2>Users Added Recently</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of recentUsers">
+                <td>
+                  <div class="user-cell">
+                    <img [src]="getProfileImage(user)" class="user-avatar" alt="">
+                    <span>{{ user.fullName }}</span>
+                  </div>
+                </td>
+                <td>{{ user.email }}</td>
+              </tr>
+              <tr *ngIf="recentUsers.length === 0">
+                <td colspan="2" class="empty">No users found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section *ngIf="activeNav === 'pending'" class="list-view">
+        <div class="list-header">
+          <h2>Pending Approvals</h2>
+          <div class="header-actions">
+            <div class="bulk-actions" *ngIf="selectedIds.size > 0">
+              <button class="btn-approve" (click)="bulkUpdateStatus('APPROVED')">Approve ({{selectedIds.size}})</button>
+              <button class="btn-reject" (click)="bulkUpdateStatus('REJECTED')">Reject ({{selectedIds.size}})</button>
+            </div>
+            <input type="text" placeholder="Search pending..." [(ngModel)]="searchQuery" class="search-box">
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="w-checkbox"><input type="checkbox" [checked]="isAllSelected('PENDING')" (change)="toggleAll('PENDING', $event)"></th>
+              <th>Name</th>
+              <th>Email</th>
+              <th class="w-actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of getFilteredUsers('PENDING')">
+              <td><input type="checkbox" [checked]="isSelected(user.id)" (change)="toggleSelection(user.id)"></td>
+              <td>
+                <div class="user-cell">
+                  <img [src]="getProfileImage(user)" class="user-avatar" alt="">
+                  <span>{{ user.fullName }}</span>
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td class="actions-cell">
+                <div class="dropdown-container">
+                  <button class="btn-icon" (click)="toggleDropdown(user.id, $event)">⋮</button>
+                  <div class="dropdown-menu" *ngIf="activeDropdownId === user.id">
+                    <button (click)="openPreview(user)">Review</button>
+                    <button (click)="updateStatus(user.id, 'APPROVED')">Approve</button>
+                    <button (click)="updateStatus(user.id, 'REJECTED')">Reject</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="getFilteredUsers('PENDING').length === 0">
+              <td colspan="4" class="empty">No pending approvals.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section *ngIf="activeNav === 'approved'" class="list-view">
+        <div class="list-header">
+          <h2>Approved Users</h2>
+          <div class="header-actions">
+            <div class="bulk-actions" *ngIf="selectedIds.size > 0">
+              <button class="btn-action" (click)="bulkDownload()">Download ({{selectedIds.size}})</button>
+            </div>
+            <input type="text" placeholder="Search approved..." [(ngModel)]="searchQuery" class="search-box">
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="w-checkbox"><input type="checkbox" [checked]="isAllSelected('APPROVED')" (change)="toggleAll('APPROVED', $event)"></th>
+              <th>Name</th>
+              <th>Email</th>
+              <th class="w-actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of getFilteredUsers('APPROVED')">
+              <td><input type="checkbox" [checked]="isSelected(user.id)" (change)="toggleSelection(user.id)"></td>
+              <td>
+                <div class="user-cell">
+                  <img [src]="getProfileImage(user)" class="user-avatar" alt="">
+                  <span>{{ user.fullName }}</span>
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td class="actions-cell">
+                <div class="dropdown-container">
+                  <button class="btn-icon" (click)="toggleDropdown(user.id, $event)">⋮</button>
+                  <div class="dropdown-menu" *ngIf="activeDropdownId === user.id">
+                    <button (click)="openPreview(user)">Review</button>
+                    <button (click)="downloadUser(user, 'jpg')">Download JPG</button>
+                    <button (click)="downloadUser(user, 'pdf')">Download PDF</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="getFilteredUsers('APPROVED').length === 0">
+              <td colspan="4" class="empty">No approved users.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section *ngIf="activeNav === 'rejected'" class="list-view">
+        <div class="list-header">
+          <h2>Rejected Applications</h2>
+          <div class="header-actions">
+            <div class="bulk-actions" *ngIf="selectedIds.size > 0">
+              <button class="btn-delete" (click)="bulkDelete()">Delete Selected ({{selectedIds.size}})</button>
+            </div>
+            <input type="text" placeholder="Search rejected..." [(ngModel)]="searchQuery" class="search-box">
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="w-checkbox"><input type="checkbox" [checked]="isAllSelected('REJECTED')" (change)="toggleAll('REJECTED', $event)"></th>
+              <th>Name</th>
+              <th>Email</th>
+              <th class="w-actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of getFilteredUsers('REJECTED')">
+              <td><input type="checkbox" [checked]="isSelected(user.id)" (change)="toggleSelection(user.id)"></td>
+              <td>
+                <div class="user-cell">
+                  <img [src]="getProfileImage(user)" class="user-avatar" alt="">
+                  <span>{{ user.fullName }}</span>
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td class="actions-cell">
+                <div class="dropdown-container">
+                  <button class="btn-icon" (click)="toggleDropdown(user.id, $event)">⋮</button>
+                  <div class="dropdown-menu" *ngIf="activeDropdownId === user.id">
+                    <button (click)="openPreview(user)">Review</button>
+                    <button (click)="deleteUser(user.id)" class="text-danger">Delete</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="getFilteredUsers('REJECTED').length === 0">
+              <td colspan="4" class="empty">No rejected applications.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </ng-container>
+
+    <!-- Preview Modal -->
+    <div *ngIf="selectedUser" class="modal-overlay" (click)="closePreview()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>Application Review</h2>
+          <button class="btn-close" (click)="closePreview()">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="preview-header">
+            <img [src]="getProfileImage(selectedUser)" class="preview-avatar" alt="Profile">
+            <div class="preview-title">
+              <h3>{{ selectedUser.fullName }}</h3>
+              <p>{{ selectedUser.email }}</p>
+              <span class="badge" [ngClass]="selectedUser.status.toLowerCase()">{{ selectedUser.status }}</span>
+            </div>
+          </div>
+
+          <div class="detail-group">
+            <h3>Personal Details</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>Full Name</label>
+                <span>{{ selectedUser.fullName }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Email (Official)</label>
+                <span>{{ selectedUser.email }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Personal Email</label>
+                <span>{{ selectedUser.personalEmail || '-' }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Phone Number</label>
+                <span>{{ selectedUser.phoneNumber }}</span>
+              </div>
+              <div class="detail-item">
+                <label>City</label>
+                <span>{{ selectedUser.city }}</span>
+              </div>
+              <div class="detail-item">
+                <label>State</label>
+                <span>{{ selectedUser.state }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="detail-group">
+            <h3>Educational Details</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>Degree</label>
+                <span>{{ selectedUser.degree }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Specialization</label>
+                <span>{{ selectedUser.specialization }}</span>
+              </div>
+              <div class="detail-item">
+                <label>College</label>
+                <span>{{ selectedUser.college }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Graduation City</label>
+                <span>{{ selectedUser.graduationCity }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-group">
+            <h3>Family Background</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>Family Members Count</label>
+                <span>{{ selectedUser.familyMembersCount }}</span>
+              </div>
+              <div class="detail-item full-width">
+                <label>Relations</label>
+                <span>{{ selectedUser.familyRelations?.join(', ') || 'None' }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Native City</label>
+                <span>{{ selectedUser.nativeCity }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Current City</label>
+                <span>{{ selectedUser.currentCity }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-group">
+            <h3>Achievements & Skills</h3>
+            <div class="detail-grid">
+              <div class="detail-item full-width">
+                <label>Biggest Achievement</label>
+                <p>{{ selectedUser.biggestAchievement }}</p>
+              </div>
+              <div class="detail-item full-width">
+                <label>Technical Skills</label>
+                <span>{{ selectedUser.technicalSkills?.join(', ') || 'None' }}</span>
+              </div>
+              <div class="detail-item full-width">
+                <label>Non-Technical Skills</label>
+                <span>{{ selectedUser.nonTechnicalSkills?.join(', ') || 'None' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-group">
+            <h3>Character Matching</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>Fictional Character</label>
+                <span>{{ selectedUser.fictionalCharacter }}</span>
+              </div>
+              <div class="detail-item full-width">
+                <label>Reason</label>
+                <p>{{ selectedUser.fictionalCharacterReason }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-group">
+            <h3>LinkedIn</h3>
+            <div class="detail-item full-width">
+              <label>Profile URL</label>
+              <a [href]="selectedUser.linkedinUrl" target="_blank" *ngIf="selectedUser.linkedinUrl">{{ selectedUser.linkedinUrl }}</a>
+              <span *ngIf="!selectedUser.linkedinUrl">Not provided</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" *ngIf="selectedUser.status === 'PENDING'">
+          <button class="btn-approve" (click)="updateStatus(selectedUser.id, 'APPROVED')">Approve</button>
+          <button class="btn-reject" (click)="updateStatus(selectedUser.id, 'REJECTED')">Reject</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Hidden Card Template for Generation -->
+  <div id="parichay-card-container" style="position: absolute; left: -9999px; top: 0;">
+    <div id="parichay-card" class="parichay-card" *ngIf="cardUser">
+      <!-- Design implementation based on user image -->
+      <div class="card-header">
+         <div class="logo-left">intellect</div>
+         <div class="logo-right">iLD</div>
+      </div>
+      
+      <div class="card-title">PARICHAY</div>
+      
+      <div class="card-body">
+         <div class="card-left">
+            <div class="photo-container">
+               <img [src]="getProfileImage(cardUser)" class="card-photo" crossorigin="anonymous">
+            </div>
+            <h2 class="card-name">{{ cardUser.fullName }}</h2>
+            
+            <div class="contact-info">
+               <div class="contact-item">
+                  <span class="icon">📧</span> {{ cardUser.email }}
+               </div>
+               <div class="contact-item" *ngIf="cardUser.linkedinUrl">
+                  <span class="icon">in</span> {{ cardUser.linkedinUrl }}
+               </div>
+               <div class="contact-item">
+                  <span class="icon">📍</span> {{ cardUser.city }}, {{ cardUser.state }}
+               </div>
+            </div>
+         </div>
+         
+         <div class="card-right">
+            <div class="section">
+               <h3>Family Background</h3>
+               <p>We're a family of {{ cardUser.familyMembersCount }} - {{ cardUser.familyRelations?.join(', ') }}. We are from {{ cardUser.nativeCity }}.</p>
+            </div>
+            
+            <div class="section">
+               <h3>Educational Background</h3>
+               <p>{{ cardUser.degree }}, {{ cardUser.college }}, {{ cardUser.graduationCity }}</p>
+            </div>
+            
+            <div class="section">
+               <h3>Skills</h3>
+               <div class="skills-chips">
+                  <span class="chip" *ngFor="let skill of cardUser.technicalSkills">{{ skill }}</span>
+                  <span class="chip" *ngFor="let skill of cardUser.nonTechnicalSkills">{{ skill }}</span>
+               </div>
+            </div>
+            
+            <div class="section">
+               <h3>My biggest achievement that is closest to my heart</h3>
+               <p>{{ cardUser.biggestAchievement }}</p>
+            </div>
+            
+            <div class="section">
+               <h3>Fictional character I would choose if put in any complex task/situation</h3>
+               <p>{{ cardUser.fictionalCharacter }}. {{ cardUser.fictionalCharacterReason }}</p>
+            </div>
+         </div>
+      </div>
+    </div>
+  </div>
+</div>
