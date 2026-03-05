@@ -37,4 +37,8 @@ export class EmployeeService {
   deleteEmployee(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
+
+  validateCharacter(name: string, reason: string): Observable<any> {
+    return this.http.post('http://localhost:8080/api/validate-character', { name, reason });
+  }
 }

@@ -34,12 +34,12 @@
         <div class="row">
           <div class="col form-group">
             <label>Full Name</label>
-            <input type="text" [(ngModel)]="employee.fullName" name="fullName" class="form-control" placeholder="e.g. John Doe">
+            <input type="text" [(ngModel)]="employee.fullName" name="fullName" class="form-control">
             <small class="form-text text-muted">Example: John Doe</small>
           </div>
           <div class="col form-group">
             <label>Phone Number</label>
-            <input type="text" [(ngModel)]="employee.phoneNumber" name="phoneNumber" class="form-control" placeholder="e.g. 9876543210">
+            <input type="text" [(ngModel)]="employee.phoneNumber" name="phoneNumber" class="form-control">
             <small class="form-text text-muted">Example: 9876543210</small>
           </div>
         </div>
@@ -47,7 +47,7 @@
         <div class="row">
           <div class="col form-group">
             <label>Personal Email</label>
-            <input type="text" [(ngModel)]="employee.personalEmail" name="personalEmail" class="form-control" placeholder="e.g. john.doe@gmail.com">
+            <input type="text" [(ngModel)]="employee.personalEmail" name="personalEmail" class="form-control">
             <small class="form-text text-muted">Example: john.doe@gmail.com</small>
             <small class="text-danger" *ngIf="employee.personalEmail && employee.personalEmail === employee.email">
               Personal email cannot be the same as official email.
@@ -55,14 +55,14 @@
           </div>
           <div class="col form-group">
             <label>City</label>
-            <input type="text" [(ngModel)]="employee.city" name="city" class="form-control" placeholder="e.g. Mumbai">
+            <input type="text" [(ngModel)]="employee.city" name="city" class="form-control">
             <small class="form-text text-muted">Example: Mumbai</small>
           </div>
         </div>
 
         <div class="form-group">
           <label>State</label>
-          <input type="text" [(ngModel)]="employee.state" name="state" class="form-control" placeholder="e.g. Maharashtra">
+          <input type="text" [(ngModel)]="employee.state" name="state" class="form-control">
           <small class="form-text text-muted">Example: Maharashtra</small>
         </div>
       </div>
@@ -73,25 +73,25 @@
         <div class="row">
           <div class="col form-group">
             <label>Degree</label>
-            <input type="text" [(ngModel)]="employee.degree" name="degree" class="form-control" placeholder="e.g. B.Tech">
+            <input type="text" [(ngModel)]="employee.degree" name="degree" class="form-control">
             <small class="form-text text-muted">Example: B.Tech</small>
           </div>
           <div class="col form-group">
             <label>Specialization</label>
-            <input type="text" [(ngModel)]="employee.specialization" name="specialization" class="form-control" placeholder="e.g. Computer Science">
+            <input type="text" [(ngModel)]="employee.specialization" name="specialization" class="form-control">
             <small class="form-text text-muted">Example: Computer Science</small>
           </div>
         </div>
 
         <div class="form-group">
           <label>College</label>
-          <input type="text" [(ngModel)]="employee.college" name="college" class="form-control" placeholder="e.g. IIT Bombay">
+          <input type="text" [(ngModel)]="employee.college" name="college" class="form-control">
           <small class="form-text text-muted">Example: IIT Bombay</small>
         </div>
 
         <div class="form-group">
           <label>Graduation City</label>
-          <input type="text" [(ngModel)]="employee.graduationCity" name="graduationCity" class="form-control" placeholder="e.g. Mumbai">
+          <input type="text" [(ngModel)]="employee.graduationCity" name="graduationCity" class="form-control">
           <small class="form-text text-muted">Example: Mumbai</small>
         </div>
       </div>
@@ -101,39 +101,29 @@
 
         <div class="form-group">
           <label>Family Members Count</label>
-          <input type="number" [(ngModel)]="employee.familyMembersCount" name="familyMembersCount" (change)="onFamilyCountChange()" class="form-control" placeholder="e.g. 4">
+          <input type="number" [(ngModel)]="employee.familyMembersCount" name="familyMembersCount" (change)="onFamilyCountChange()" class="form-control">
           <small class="form-text text-muted">Example: 4</small>
         </div>
 
         <div *ngFor="let rel of employee.familyRelations; let i = index; trackBy: trackByIndex" class="form-group">
           <label>Family Member {{ i + 1 }} Relation</label>
-          <input type="text" [(ngModel)]="employee.familyRelations[i]" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'" placeholder="e.g. Father">
+          <input type="text" [(ngModel)]="employee.familyRelations[i]" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'">
           <small class="form-text text-muted" *ngIf="!(i === 0 && employee.familyRelations[0] === 'Me')">Example: Father</small>
         </div>
 
         <div class="row">
           <div class="col form-group">
-            <label>Native City</label>
-            <input type="text" [(ngModel)]="employee.nativeCity" name="nativeCity" class="form-control" placeholder="e.g. Pune">
-            <small class="form-text text-muted">Example: Pune</small>
-          </div>
-          <div class="col form-group">
             <label>Current City</label>
-            <input type="text" [(ngModel)]="employee.currentCity" name="currentCity" class="form-control" placeholder="e.g. Bangalore">
+            <input type="text" [(ngModel)]="employee.currentCity" name="currentCity" class="form-control">
             <small class="form-text text-muted">Example: Bangalore</small>
           </div>
-        </div>
-
-        <div class="checkbox-group">
-          <input type="checkbox" id="copyCity" (change)="copyNativeCity($event)">
-          <label for="copyCity">Same as Native City</label>
         </div>
 
         <div class="form-group">
           <label>Technical Skills</label>
           <div class="row">
-            <input type="text" [(ngModel)]="employee.technicalSkills[0]" name="techSkill1" class="form-control col" placeholder="e.g. Java">
-            <input type="text" [(ngModel)]="employee.technicalSkills[1]" name="techSkill2" class="form-control col" placeholder="e.g. Angular">
+            <input type="text" [(ngModel)]="employee.technicalSkills[0]" name="techSkill1" class="form-control col">
+            <input type="text" [(ngModel)]="employee.technicalSkills[1]" name="techSkill2" class="form-control col">
           </div>
           <small class="form-text text-muted">Example: Java, Angular</small>
         </div>
@@ -141,18 +131,18 @@
         <div class="form-group">
           <label>Interpersonal Skills</label>
           <div class="row">
-            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[0]" name="nonTechSkill1" class="form-control col" placeholder="e.g. Leadership">
-            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[1]" name="nonTechSkill2" class="form-control col" placeholder="e.g. Communication">
+            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[0]" name="nonTechSkill1" class="form-control col">
+            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[1]" name="nonTechSkill2" class="form-control col">
           </div>
           <small class="form-text text-muted">Example: Leadership, Communication</small>
         </div>
       </div>
 
       <div *ngIf="currentStep === 4" class="form-section">
-        <h2>4. Biggest Achievement</h2>
+        <h2>4. My Proudest Achievement</h2>
         <div class="form-group">
-          <label>Biggest Achievement (Max 30 words)</label>
-          <textarea [(ngModel)]="employee.biggestAchievement" (input)="onAchievementInput($event)" name="biggestAchievement" rows="4" class="form-control" placeholder="e.g. Led a team of 5 developers to deliver a critical project ahead of schedule."></textarea>
+          <label>What is the biggest achivement that is closest to your heart?</label>
+          <textarea [(ngModel)]="employee.biggestAchievement" (input)="onAchievementInput($event)" name="biggestAchievement" rows="4" class="form-control"></textarea>
           <small class="form-text text-muted">Example: Led a team of 5 developers to deliver a critical project ahead of schedule.</small>
           <small class="text-danger" *ngIf="employee.biggestAchievement && employee.biggestAchievement.trim().split(' ').length > 30">
             Word count exceeded: {{ employee.biggestAchievement.trim().split(' ').length }}/30
@@ -161,17 +151,20 @@
       </div>
 
       <div *ngIf="currentStep === 5" class="form-section">
-        <h2>5. Fictional Character</h2>
+        <h2>5. Trusted Fictional Character</h2>
         <div class="row">
           <div class="col form-group">
-            <label>Fictional Character</label>
-            <input type="text" [(ngModel)]="employee.fictionalCharacter" name="fictionalCharacter" class="form-control" placeholder="e.g. Iron Man">
+            <label>if put up in any complex task/situation which fictional character whould you choose?</label>
+            <input type="text" [(ngModel)]="employee.fictionalCharacter" name="fictionalCharacter" class="form-control" (blur)="validateFictionalCharacter()">
             <small class="form-text text-muted">Example: Iron Man</small>
+            <div *ngIf="isValidating" class="text-info">Validating...</div>
+            <div *ngIf="validationStatus === 'success'" class="text-success">{{ validationMessage }}</div>
+            <div *ngIf="validationStatus === 'error'" class="text-danger">{{ validationMessage }}</div>
           </div>
           <div class="col form-group">
-            <label>Reason</label>
-            <input type="text" [(ngModel)]="employee.fictionalCharacterReason" name="fictionalCharacterReason" class="form-control" placeholder="e.g. Technological genius">
-            <small class="form-text text-muted">Example: Technological genius</small>
+            <label>Why</label>
+            <input type="text" [(ngModel)]="employee.fictionalCharacterReason" name="fictionalCharacterReason" class="form-control">
+            <small class="form-text text-muted">Give the reason in a one-line.</small>
           </div>
         </div>
       </div>
@@ -182,7 +175,7 @@
           <label>LinkedIn Profile</label>
           <div class="input-group" style="display: flex; align-items: center;">
             <span class="input-group-text" style="padding: 0.5rem; background: #eee; border: 1px solid #ced4da; border-right: none;">www.linkedin.com/in/</span>
-            <input type="text" [(ngModel)]="linkedinId" name="linkedinId" class="form-control" style="border-left: none; border-radius: 0 4px 4px 0;" placeholder="e.g. johndoe123">
+            <input type="text" [(ngModel)]="linkedinId" name="linkedinId" class="form-control" style="border-left: none; border-radius: 0 4px 4px 0;">
           </div>
           <small class="form-text text-muted">Example: johndoe123</small>
         </div>
@@ -272,23 +265,23 @@
           <div class="form-group" *ngIf="employee.familyMembersCount > 0">
              <label>Family Relations</label>
              <div *ngFor="let rel of employee.familyRelations; let i = index; trackBy: trackByIndex" style="margin-bottom: 0.5rem;">
-               <input type="text" [(ngModel)]="employee.familyRelations[i]" name="previewRel{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'" placeholder="Relation {{i+1}}">
+               <input type="text" [(ngModel)]="employee.familyRelations[i]" name="previewRel{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'">
              </div>
           </div>
 
           <div class="form-group">
             <label>Technical Skills</label>
             <div class="row">
-              <input type="text" [(ngModel)]="employee.technicalSkills[0]" name="previewTech1" class="form-control col" placeholder="Skill 1">
-              <input type="text" [(ngModel)]="employee.technicalSkills[1]" name="previewTech2" class="form-control col" placeholder="Skill 2">
+              <input type="text" [(ngModel)]="employee.technicalSkills[0]" name="previewTech1" class="form-control col">
+              <input type="text" [(ngModel)]="employee.technicalSkills[1]" name="previewTech2" class="form-control col">
             </div>
           </div>
 
           <div class="form-group">
             <label>Interpersonal Skills</label>
             <div class="row">
-              <input type="text" [(ngModel)]="employee.nonTechnicalSkills[0]" name="previewNonTech1" class="form-control col" placeholder="Skill 1">
-              <input type="text" [(ngModel)]="employee.nonTechnicalSkills[1]" name="previewNonTech2" class="form-control col" placeholder="Skill 2">
+              <input type="text" [(ngModel)]="employee.nonTechnicalSkills[0]" name="previewNonTech1" class="form-control col">
+              <input type="text" [(ngModel)]="employee.nonTechnicalSkills[1]" name="previewNonTech2" class="form-control col">
             </div>
           </div>
         </div>
@@ -320,7 +313,7 @@
             <label>LinkedIn Profile</label>
              <div class="input-group" style="display: flex; align-items: center;">
                <span class="input-group-text" style="padding: 0.5rem; background: #eee; border: 1px solid #ced4da; border-right: none;">www.linkedin.com/in/</span>
-               <input type="text" [(ngModel)]="linkedinId" name="previewLinkedinId" class="form-control" style="border-left: none; border-radius: 0 4px 4px 0;" placeholder="username">
+               <input type="text" [(ngModel)]="linkedinId" name="previewLinkedinId" class="form-control" style="border-left: none; border-radius: 0 4px 4px 0;">
              </div>
           </div>
           <div class="form-group">

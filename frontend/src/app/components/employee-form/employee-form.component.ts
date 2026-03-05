@@ -42,6 +42,11 @@ export class EmployeeFormComponent implements OnInit {
   isApproved: boolean = false;
   showDomainWarning: boolean = false;
   
+  // Validation status
+  validationStatus: string = '';
+  validationMessage: string = '';
+  isValidating: boolean = false;
+  
   constructor(private employeeService: EmployeeService, private router: Router) {}
 
   ngOnInit() {
@@ -128,7 +133,7 @@ export class EmployeeFormComponent implements OnInit {
       case 3:
         const relationsValid = this.employee.familyMembersCount > 0 ? this.employee.familyRelations.every((r: string) => !!r) : true;
         const skillsValid = this.employee.technicalSkills.every((s: string) => !!s) && this.employee.nonTechnicalSkills.every((s: string) => !!s);
-        return !!this.employee.familyMembersCount && relationsValid && !!this.employee.nativeCity && !!this.employee.currentCity && skillsValid;
+        return !!this.employee.familyMembersCount && relationsValid && !!this.employee.currentCity && skillsValid;
       case 4:
         if (!this.employee.biggestAchievement) return false;
         // Word count validation (max 30 words)
@@ -205,6 +210,33 @@ export class EmployeeFormComponent implements OnInit {
       // Prevent further input
       event.preventDefault();
     }
+  }
+
+  validateFictionalCharacter() {
+    if (!this.employee.fictionalCharacter) return;
+    
+    this.isValidating = true;
+    this.validationStatus = '';
+    this.validationMessage = '';
+
+    this.employeeService.validateCharacter(this.employee.fictionalCharacter, this.employee.fictionalCharacterReason).subscribe({
+      next: (response) => {
+        this.isValidating = false;
+        if (response.status === 'FICTIONAL') {
+          this.validationStatus = 'success';
+          this.validationMessage = 'Valid character';
+        } else {
+          this.validationStatus = 'error';
+          this.validationMessage = 'Not valid character';
+        }
+      },
+      error: (err) => {
+        this.isValidating = false;
+        console.error('Validation failed', err);
+        this.validationStatus = 'error';
+        this.validationMessage = 'Validation service unavailable.';
+      }
+    });
   }
 
   submitForm() {
