@@ -34,12 +34,12 @@
         <div class="row">
           <div class="col form-group">
             <label>Full Name</label>
-            <input type="text" [(ngModel)]="employee.fullName" name="fullName" class="form-control">
+            <input type="text" [(ngModel)]="employee.fullName" (blur)="capitalizeField('fullName')" name="fullName" class="form-control">
             <small class="form-text text-muted">Example: John Doe</small>
           </div>
           <div class="col form-group">
             <label>Phone Number</label>
-            <input type="text" [(ngModel)]="employee.phoneNumber" name="phoneNumber" class="form-control">
+            <input type="tel" [(ngModel)]="employee.phoneNumber" name="phoneNumber" class="form-control" pattern="[0-9]{10}" maxlength="10">
             <small class="form-text text-muted">Example: 9876543210</small>
           </div>
         </div>
@@ -47,7 +47,7 @@
         <div class="row">
           <div class="col form-group">
             <label>Personal Email</label>
-            <input type="text" [(ngModel)]="employee.personalEmail" name="personalEmail" class="form-control">
+            <input type="email" [(ngModel)]="employee.personalEmail" name="personalEmail" class="form-control" email>
             <small class="form-text text-muted">Example: john.doe@gmail.com</small>
             <small class="text-danger" *ngIf="employee.personalEmail && employee.personalEmail === employee.email">
               Personal email cannot be the same as official email.
@@ -55,14 +55,14 @@
           </div>
           <div class="col form-group">
             <label>City</label>
-            <input type="text" [(ngModel)]="employee.city" name="city" class="form-control">
+            <input type="text" [(ngModel)]="employee.city" (blur)="capitalizeField('city')" name="city" class="form-control">
             <small class="form-text text-muted">Example: Mumbai</small>
           </div>
         </div>
 
         <div class="form-group">
           <label>State</label>
-          <input type="text" [(ngModel)]="employee.state" name="state" class="form-control">
+          <input type="text" [(ngModel)]="employee.state" (blur)="capitalizeField('state')" name="state" class="form-control">
           <small class="form-text text-muted">Example: Maharashtra</small>
         </div>
       </div>
@@ -73,25 +73,25 @@
         <div class="row">
           <div class="col form-group">
             <label>Degree</label>
-            <input type="text" [(ngModel)]="employee.degree" name="degree" class="form-control">
+            <input type="text" [(ngModel)]="employee.degree" (blur)="capitalizeField('degree')" name="degree" class="form-control">
             <small class="form-text text-muted">Example: B.Tech</small>
           </div>
           <div class="col form-group">
             <label>Specialization</label>
-            <input type="text" [(ngModel)]="employee.specialization" name="specialization" class="form-control">
+            <input type="text" [(ngModel)]="employee.specialization" (blur)="capitalizeField('specialization')" name="specialization" class="form-control">
             <small class="form-text text-muted">Example: Computer Science</small>
           </div>
         </div>
 
         <div class="form-group">
           <label>College</label>
-          <input type="text" [(ngModel)]="employee.college" name="college" class="form-control">
+          <input type="text" [(ngModel)]="employee.college" (blur)="capitalizeField('college')" name="college" class="form-control">
           <small class="form-text text-muted">Example: IIT Bombay</small>
         </div>
 
         <div class="form-group">
           <label>Graduation City</label>
-          <input type="text" [(ngModel)]="employee.graduationCity" name="graduationCity" class="form-control">
+          <input type="text" [(ngModel)]="employee.graduationCity" (blur)="capitalizeField('graduationCity')" name="graduationCity" class="form-control">
           <small class="form-text text-muted">Example: Mumbai</small>
         </div>
       </div>
@@ -100,21 +100,22 @@
         <h2>3. Family, Location & Skills</h2>
 
         <div class="form-group">
-          <label>Family Members Count</label>
+          <label>Total Number of Family Members</label>
           <input type="number" [(ngModel)]="employee.familyMembersCount" name="familyMembersCount" (change)="onFamilyCountChange()" class="form-control">
           <small class="form-text text-muted">Example: 4</small>
         </div>
 
         <div *ngFor="let rel of employee.familyRelations; let i = index; trackBy: trackByIndex" class="form-group">
-          <label>Family Member {{ i + 1 }} Relation</label>
-          <input type="text" [(ngModel)]="employee.familyRelations[i]" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'">
+          <label *ngIf="i === 0">Relation (Self)</label>
+          <label *ngIf="i > 0">Family Member {{ i + 1 }} Relation</label>
+          <input type="text" [(ngModel)]="employee.familyRelations[i]" (blur)="capitalizeArrayItem('familyRelations', i)" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'">
           <small class="form-text text-muted" *ngIf="!(i === 0 && employee.familyRelations[0] === 'Me')">Example: Father</small>
         </div>
 
         <div class="row">
           <div class="col form-group">
-            <label>Current City</label>
-            <input type="text" [(ngModel)]="employee.currentCity" name="currentCity" class="form-control">
+            <label>Current Residential Location</label>
+            <input type="text" [(ngModel)]="employee.currentCity" (blur)="capitalizeField('currentCity')" name="currentCity" class="form-control">
             <small class="form-text text-muted">Example: Bangalore</small>
           </div>
         </div>
@@ -122,8 +123,8 @@
         <div class="form-group">
           <label>Technical Skills</label>
           <div class="row">
-            <input type="text" [(ngModel)]="employee.technicalSkills[0]" name="techSkill1" class="form-control col">
-            <input type="text" [(ngModel)]="employee.technicalSkills[1]" name="techSkill2" class="form-control col">
+            <input type="text" [(ngModel)]="employee.technicalSkills[0]" (blur)="capitalizeArrayItem('technicalSkills', 0)" name="techSkill1" class="form-control col">
+            <input type="text" [(ngModel)]="employee.technicalSkills[1]" (blur)="capitalizeArrayItem('technicalSkills', 1)" name="techSkill2" class="form-control col">
           </div>
           <small class="form-text text-muted">Example: Java, Angular</small>
         </div>
@@ -131,8 +132,8 @@
         <div class="form-group">
           <label>Interpersonal Skills</label>
           <div class="row">
-            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[0]" name="nonTechSkill1" class="form-control col">
-            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[1]" name="nonTechSkill2" class="form-control col">
+            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[0]" (blur)="capitalizeArrayItem('nonTechnicalSkills', 0)" name="nonTechSkill1" class="form-control col">
+            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[1]" (blur)="capitalizeArrayItem('nonTechnicalSkills', 1)" name="nonTechSkill2" class="form-control col">
           </div>
           <small class="form-text text-muted">Example: Leadership, Communication</small>
         </div>
@@ -143,7 +144,7 @@
         <div class="form-group">
           <label>What is the biggest achivement that is closest to your heart?</label>
           <textarea [(ngModel)]="employee.biggestAchievement" (input)="onAchievementInput($event)" name="biggestAchievement" rows="4" class="form-control"></textarea>
-          <small class="form-text text-muted">Example: Led a team of 5 developers to deliver a critical project ahead of schedule.</small>
+          <small class="form-text text-muted">Example: Finishing my first marathon felt amazing, especially when I almost gave up. Overcoming that challenge showed me what I'm truly capable of.</small>
           <small class="text-danger" *ngIf="employee.biggestAchievement && employee.biggestAchievement.trim().split(' ').length > 30">
             Word count exceeded: {{ employee.biggestAchievement.trim().split(' ').length }}/30
           </small>
@@ -249,17 +250,13 @@
           <h3>Family & Skills</h3>
           <div class="row">
             <div class="col form-group">
-              <label>Family Count</label>
+              <label>Total Number of Family Members</label>
               <input type="number" [(ngModel)]="employee.familyMembersCount" name="previewFamilyCount" (change)="onFamilyCountChange()" class="form-control">
             </div>
             <div class="col form-group">
-              <label>Native City</label>
-              <input type="text" [(ngModel)]="employee.nativeCity" name="previewNativeCity" class="form-control">
+              <label>Current Residential Location</label>
+              <input type="text" [(ngModel)]="employee.currentCity" name="previewCurrentCity" class="form-control">
             </div>
-          </div>
-          <div class="form-group">
-            <label>Current City</label>
-            <input type="text" [(ngModel)]="employee.currentCity" name="previewCurrentCity" class="form-control">
           </div>
           
           <div class="form-group" *ngIf="employee.familyMembersCount > 0">
@@ -289,7 +286,7 @@
         <div class="preview-group">
           <h3>Achievements & Character</h3>
           <div class="form-group">
-            <label>Achievement (Max 30 words)</label>
+            <label>What is the biggest achivement that is closest to your heart?</label>
             <textarea [(ngModel)]="employee.biggestAchievement" name="previewAchievement" rows="2" class="form-control"></textarea>
              <small class="text-danger" *ngIf="employee.biggestAchievement && employee.biggestAchievement.trim().split(' ').length > 30">
                Word count exceeded: {{ employee.biggestAchievement.trim().split(' ').length }}/30
@@ -297,11 +294,11 @@
           </div>
           <div class="row">
             <div class="col form-group">
-              <label>Fictional Character</label>
+              <label>if put up in any complex task/situation which fictional character whould you choose?</label>
               <input type="text" [(ngModel)]="employee.fictionalCharacter" name="previewCharacter" class="form-control">
             </div>
             <div class="col form-group">
-              <label>Reason</label>
+              <label>Why</label>
               <input type="text" [(ngModel)]="employee.fictionalCharacterReason" name="previewReason" class="form-control">
             </div>
           </div>

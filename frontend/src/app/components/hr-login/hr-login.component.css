@@ -46,3 +46,13 @@ label {
   background-color: #ccc;
   cursor: not-allowed;
 }
+
+.user-link {
+  color: #007bff;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.user-link:hover {
+  text-decoration: underline;
+}

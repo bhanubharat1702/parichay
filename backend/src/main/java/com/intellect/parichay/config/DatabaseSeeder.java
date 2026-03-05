@@ -26,6 +26,8 @@ public class DatabaseSeeder {
                 System.out.println("Admin user created: admin/admin");
             }
 
+            // Test data generation commented out to keep database clean
+            /*
             if (employeeRepository.count() > 0) {
                 return; // DB already populated
             }
@@ -47,6 +49,7 @@ public class DatabaseSeeder {
 
             employeeRepository.saveAll(employees);
             System.out.println("Test data populated: " + employees.size() + " employees.");
+            */
         };
     }
 

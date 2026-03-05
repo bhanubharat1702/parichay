@@ -8,11 +8,4 @@ import { Router } from '@angular/router';
 })
 export class HomeComponent {
   constructor(private router: Router) {}
-
-  openFormForTesting() {
-    if (localStorage.getItem('userEmail') === null) {
-      localStorage.setItem('userEmail', 'guest');
-    }
-    this.router.navigate(['/employee-form']);
-  }
 }

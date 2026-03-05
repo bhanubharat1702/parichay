@@ -239,6 +239,25 @@ export class EmployeeFormComponent implements OnInit {
     });
   }
 
+  toTitleCase(value: string): string {
+    if (!value) return '';
+    return value.replace(/\w\S*/g, (txt) => {
+      return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+    });
+  }
+
+  capitalizeField(field: string) {
+    if (this.employee[field]) {
+      this.employee[field] = this.toTitleCase(this.employee[field]);
+    }
+  }
+
+  capitalizeArrayItem(arrayName: string, index: number) {
+    if (this.employee[arrayName] && this.employee[arrayName][index]) {
+      this.employee[arrayName][index] = this.toTitleCase(this.employee[arrayName][index]);
+    }
+  }
+
   submitForm() {
     // Construct full LinkedIn URL
     this.employee.linkedinUrl = `https://www.linkedin.com/in/${this.linkedinId}`;

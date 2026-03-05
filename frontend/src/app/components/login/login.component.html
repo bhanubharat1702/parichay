@@ -8,8 +8,9 @@
         id="email" 
         [(ngModel)]="email" 
         class="form-control" 
-        placeholder="Enter any value (testing)"
+        placeholder="Enter your mail to login"
       >
+      <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
     </div>
     
     <button (click)="login()" class="btn-primary">Proceed to Form</button>

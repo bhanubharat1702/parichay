@@ -9,14 +9,16 @@ import { AuthService } from '../../services/auth.service';
 })
 export class LoginComponent {
   email: string = '';
+  errorMessage: string = '';
 
   constructor(private authService: AuthService, private router: Router) {}
 
   login() {
+    this.errorMessage = '';
     const value = (this.email || '').trim();
     
-    if (!value.endsWith('@intellectdesign.com')) {
-      alert('Only emails ending with @intellectdesign.com are allowed.');
+    if (!value || !value.endsWith('@intellectdesign.com')) {
+      this.errorMessage = 'unauthorized email please verify';
       return;
     }
 
