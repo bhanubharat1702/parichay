@@ -18,6 +18,12 @@ public class ValidationController {
         this.validationService = validationService;
     }
 
+    /**
+     * Validates a fictional character based on name and reason.
+     *
+     * @param request The request containing the character name and the user's reason for choosing it.
+     * @return ResponseEntity containing the validation result (status and reason).
+     */
     @PostMapping("/validate-character")
     public ResponseEntity<CharacterValidationResponse> validateCharacter(@Valid @RequestBody CharacterValidationRequest request) {
         System.out.println("ValidationController: Received request for " + request.getName());

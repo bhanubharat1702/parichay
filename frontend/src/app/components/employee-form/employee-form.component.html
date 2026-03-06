@@ -447,7 +447,7 @@
 
       <div class="nav-buttons">
         <button type="button" class="btn-secondary" (click)="prevStep()" [disabled]="currentStep === 1">Previous</button>
-        <button type="button" class="btn-primary" (click)="nextStep()" [disabled]="currentStep === 7">Next</button>
+        <button type="button" class="btn-primary" (click)="nextStep()" [disabled]="currentStep === 7 || !isCurrentStepValid()">Next</button>
       </div>
     </form>
   </div>

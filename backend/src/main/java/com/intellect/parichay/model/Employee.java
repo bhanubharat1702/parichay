@@ -13,6 +13,7 @@ import java.util.ArrayList;
 
 /**
  * Entity class representing an Employee with comprehensive details.
+ * Maps to the "employees" table in the database.
  */
 @Entity
 @Data
@@ -21,23 +22,40 @@ import java.util.ArrayList;
 @Table(name = "employees")
 public class Employee {
 
+    /**
+     * Unique identifier for the employee.
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     // Section 1: Personal Details
+    
+    /**
+     * Full name of the employee.
+     */
     @NotBlank(message = "Full name is required")
     private String fullName;
 
+    /**
+     * Official email address (used for login).
+     * Must be unique.
+     */
     @Email(message = "Invalid email format")
     @NotBlank(message = "Email is required") // This is the official email used for login
     @Column(unique = true)
     private String email;
 
+    /**
+     * Personal email address of the employee.
+     */
     @Email(message = "Invalid personal email format")
     @NotBlank(message = "Personal email is required")
     private String personalEmail;
 
+    /**
+     * Contact phone number (10 digits).
+     */
     @Pattern(regexp = "^\\d{10}$", message = "Phone number must be 10 digits")
     @NotBlank(message = "Phone number is required")
     private String phoneNumber;
@@ -49,6 +67,7 @@ public class Employee {
     private String state;
 
     // Section 2: Education Details
+    
     @NotBlank(message = "Degree is required")
     private String degree;
 
@@ -62,6 +81,7 @@ public class Employee {
     private String graduationCity;
 
     // Section 3: Family Background and Skills
+    
     @NotNull(message = "Family members count is required")
     private Integer familyMembersCount;
 
@@ -86,11 +106,16 @@ public class Employee {
     private List<String> nonTechnicalSkills = new ArrayList<>();
 
     // Section 4: Achievements
+    
+    /**
+     * Description of the employee's biggest achievement.
+     */
     @Column(length = 1000)
     @NotBlank(message = "Achievement is required")
     private String biggestAchievement;
 
     // Section 5: Fictional Character
+    
     @NotBlank(message = "Fictional character is required")
     private String fictionalCharacter;
 
@@ -98,14 +123,20 @@ public class Employee {
     private String fictionalCharacterReason;
 
     // Section 6: LinkedIn and Profile
+    
     @NotBlank(message = "LinkedIn URL is required")
     private String linkedinUrl;
 
+    /**
+     * Profile image stored as a byte array.
+     */
     @Lob
     @Column(length = 1000000) // Large object for image data
     private byte[] profileImage;
 
-    // Status: PENDING, APPROVED, REJECTED
+    /**
+     * Application status (PENDING, APPROVED, REJECTED).
+     */
     @Column(nullable = false)
     private String status = "PENDING";
 

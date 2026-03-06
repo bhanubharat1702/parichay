@@ -6,6 +6,10 @@ import html2canvas from 'html2canvas';
 import * as JSZip from 'jszip';
 import jsPDF from 'jspdf';
 
+/**
+ * Component for the Admin Dashboard.
+ * Handles employee management, approval workflow, and ID card generation.
+ */
 @Component({
   selector: 'app-admin-dashboard',
   templateUrl: './admin-dashboard.component.html',
@@ -39,8 +43,25 @@ export class AdminDashboardComponent implements OnInit {
   // Dropdown Logic
   activeDropdownId: number | null = null;
 
+  // Theme
+  isDarkMode = false;
+
   constructor(private employeeService: EmployeeService, private router: Router) {}
 
+  toggleTheme() {
+    this.isDarkMode = !this.isDarkMode;
+    if (this.isDarkMode) {
+      document.body.classList.add('dark-theme');
+    } else {
+      document.body.classList.remove('dark-theme');
+    }
+  }
+
+  /**
+   * Toggles the action dropdown for a specific user row.
+   * @param id User ID
+   * @param event Click event
+   */
   toggleDropdown(id: number, event: Event) {
     event.stopPropagation();
     if (this.activeDropdownId === id) {
@@ -64,6 +85,9 @@ export class AdminDashboardComponent implements OnInit {
     this.fetchEmployees();
   }
 
+  /**
+   * Fetches the list of all employees from the backend.
+   */
   fetchEmployees() {
     this.loading = true;
     this.errorMessage = '';
@@ -81,6 +105,9 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
+  /**
+   * Calculates dashboard statistics based on employee data.
+   */
   calculateStats() {
     this.totalForms = this.employees.length;
     this.pendingForms = this.employees.filter(e => e.status === 'PENDING').length;
@@ -92,6 +119,23 @@ export class AdminDashboardComponent implements OnInit {
       .slice(0, 5);
   }
 
+  getFilteredRecentUsers(): any[] {
+    if (!this.searchQuery) {
+      return this.recentUsers;
+    }
+    const q = this.searchQuery.toLowerCase();
+    return this.recentUsers.filter(u => 
+      u.fullName?.toLowerCase().includes(q) || 
+      u.email?.toLowerCase().includes(q) ||
+      String(u.id).includes(q)
+    );
+  }
+
+  /**
+   * Filters and sorts employees based on status and search query.
+   * @param status The status to filter by (PENDING, APPROVED, REJECTED)
+   * @returns Filtered list of employees
+   */
   getFilteredUsers(status: string): any[] {
     let users = this.employees.filter(e => e.status === status);
     // Sort by ID descending (newest first)
@@ -135,6 +179,11 @@ export class AdminDashboardComponent implements OnInit {
     return users.length > 0 && users.every(u => this.selectedIds.has(u.id));
   }
 
+  /**
+   * Updates the status of a single employee application.
+   * @param id Employee ID
+   * @param status New status (APPROVED/REJECTED)
+   */
   updateStatus(id: number, status: string) {
     if (!confirm(`Are you sure you want to mark this application as ${status}?`)) {
       return;
@@ -156,6 +205,10 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
+  /**
+   * Permanently deletes a user record.
+   * @param id User ID
+   */
   deleteUser(id: number) {
     if (!confirm('Are you sure you want to permanently delete this record? This action cannot be undone.')) {
       return;
@@ -238,6 +291,9 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
+  /**
+   * Generates and downloads ID cards for all selected users as a ZIP file.
+   */
   async bulkDownload() {
     if (this.selectedIds.size === 0) return;
     
@@ -282,6 +338,11 @@ export class AdminDashboardComponent implements OnInit {
     }
   }
 
+  /**
+   * Generates and downloads a single user's ID card as JPG or PDF.
+   * @param user User object
+   * @param format Output format ('jpg' or 'pdf')
+   */
   async downloadUser(user: any, format: 'jpg' | 'pdf') {
     this.cardUser = user;
     // Wait for view to update

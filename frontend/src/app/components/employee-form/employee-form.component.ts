@@ -86,6 +86,11 @@ export class EmployeeFormComponent implements OnInit {
           if (this.employee.status === 'APPROVED') {
             this.isApproved = true;
           }
+          
+          if (this.employee.fictionalCharacter) {
+            this.validationStatus = 'success';
+            this.validationMessage = 'Valid character';
+          }
         }
       },
       error: (err) => {
@@ -102,6 +107,9 @@ export class EmployeeFormComponent implements OnInit {
   }
 
   nextStep() {
+    if (!this.isCurrentStepValid()) {
+      return;
+    }
     if (this.currentStep < 7) {
       this.currentStep++;
       window.scrollTo(0, 0);
@@ -129,7 +137,7 @@ export class EmployeeFormComponent implements OnInit {
         const wordCount = this.employee.biggestAchievement ? this.employee.biggestAchievement.trim().split(/\s+/).length : 0;
         return !!this.employee.biggestAchievement && wordCount <= 30;
       case 5:
-        return !!this.employee.fictionalCharacter && !!this.employee.fictionalCharacterReason;
+        return !!this.employee.fictionalCharacter && !!this.employee.fictionalCharacterReason && this.validationStatus === 'success';
       case 6:
         return !!this.linkedinId && !!this.employee.profileImageBase64;
       default:

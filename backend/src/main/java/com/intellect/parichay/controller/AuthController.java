@@ -23,6 +23,12 @@ public class AuthController {
         this.adminRepository = adminRepository;
     }
 
+    /**
+     * Authenticates a user based on their email.
+     *
+     * @param loginRequest The login request containing the user's email.
+     * @return ResponseEntity with a success message and email.
+     */
     @PostMapping("/login/user")
     public ResponseEntity<?> userLogin(@RequestBody UserLoginDTO loginRequest) {
         String email = loginRequest.getEmail();
@@ -31,6 +37,12 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("message", "Login successful", "email", value));
     }
 
+    /**
+     * Authenticates an admin user.
+     *
+     * @param loginRequest The login request containing admin username and password.
+     * @return ResponseEntity with success message and role if valid, otherwise 401 Unauthorized.
+     */
     @PostMapping("/login/admin")
     public ResponseEntity<?> adminLogin(@Valid @RequestBody AdminLoginDTO loginRequest) {
         return adminRepository.findByUsername(loginRequest.getUsername())

@@ -24,6 +24,12 @@ public class EmployeeController {
         this.employeeRepository = employeeRepository;
     }
 
+    /**
+     * Creates a new employee record.
+     *
+     * @param employeeDTO The data transfer object containing employee details.
+     * @return ResponseEntity containing the created employee or an error message.
+     */
     @PostMapping
     public ResponseEntity<?> createEmployee(@Valid @RequestBody EmployeeDTO employeeDTO) {
         if (employeeRepository.findByEmail(employeeDTO.getEmail()).isPresent()) {
@@ -81,11 +87,22 @@ public class EmployeeController {
         return ResponseEntity.ok(savedEmployee);
     }
 
+    /**
+     * Retrieves all employees.
+     *
+     * @return List of all employees.
+     */
     @GetMapping
     public ResponseEntity<List<Employee>> getAllEmployees() {
         return ResponseEntity.ok(employeeRepository.findAll());
     }
     
+    /**
+     * Retrieves an employee by their ID.
+     *
+     * @param id The ID of the employee.
+     * @return The employee if found, otherwise 404 Not Found.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<Employee> getEmployee(@PathVariable Long id) {
         return employeeRepository.findById(id)
@@ -93,6 +110,12 @@ public class EmployeeController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Retrieves an employee by their email address.
+     *
+     * @param email The email of the employee.
+     * @return The employee if found, otherwise 404 Not Found.
+     */
     @GetMapping("/email/{email}")
     public ResponseEntity<Employee> getEmployeeByEmail(@PathVariable String email) {
         return employeeRepository.findByEmail(email)
@@ -100,6 +123,13 @@ public class EmployeeController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Updates an existing employee's details.
+     *
+     * @param id The ID of the employee to update.
+     * @param employeeDTO The updated employee details.
+     * @return The updated employee object.
+     */
     @PutMapping("/{id}")
     public ResponseEntity<?> updateEmployee(@PathVariable Long id, @Valid @RequestBody EmployeeDTO employeeDTO) {
         return employeeRepository.findById(id).map(employee -> {
@@ -158,6 +188,13 @@ public class EmployeeController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Updates the status of an employee application (APPROVED/REJECTED/PENDING).
+     *
+     * @param id The ID of the employee.
+     * @param statusMap A map containing the new status.
+     * @return The updated employee object.
+     */
     @PutMapping("/{id}/status")
     public ResponseEntity<?> updateStatus(@PathVariable Long id, @RequestBody java.util.Map<String, String> statusMap) {
         String status = statusMap.get("status");
@@ -171,6 +208,12 @@ public class EmployeeController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Deletes an employee record.
+     *
+     * @param id The ID of the employee to delete.
+     * @return 200 OK if deleted, 404 Not Found if not exists.
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteEmployee(@PathVariable Long id) {
         return employeeRepository.findById(id).map(employee -> {

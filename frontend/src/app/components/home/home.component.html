@@ -1,16 +1,41 @@
 <div class="home-container">
-  <h1>Welcome to Intellect Design Arena</h1>
-  <p class="congrats">Congratulations to all new students for being selected!</p>
-  
-  <div class="info-card">
-    <h2>About Parichay Form</h2>
-    <p>
-      This Parichay form is used to collect new employee information. 
-      It ensures your details are accurately recorded in our system.
-    </p>
-    <p>Please login to proceed with the form submission.</p>
-    <div class="actions">
-      <button routerLink="/login" class="login-btn">Login</button>
+  <div class="brand">
+    <img src="assets/logo.png" alt="Intellect Design Arena" class="brand-logo">
+  </div>
+
+  <div class="hero-section">
+    <h1>Welcome to Intellect Design Arena</h1>
+    <p class="congrats">Congratulations on starting your new journey with us!</p>
+    
+    <div class="card-grid">
+      <div class="info-card primary-card">
+        <h2>Parichay - Employee Onboarding</h2>
+        <p>
+          Parichay is your gateway to joining the Intellect family. This digital onboarding platform 
+          streamlines your document submission and helps us get to know you better.
+        </p>
+        <p>
+          Complete your profile, submit necessary documents, and generate your digital identity card 
+          in just a few simple steps.
+        </p>
+        <div class="actions">
+          <button routerLink="/login" class="btn-primary">Login as Employee</button>
+        </div>
+      </div>
+
+      <div class="info-card secondary-card">
+        <h3>For HR Administrators</h3>
+        <p>
+          Manage new joinee applications, review submissions, and oversee the onboarding process efficiently.
+        </p>
+        <div class="actions">
+          <button routerLink="/hr-login" class="btn-outline">HR Login</button>
+        </div>
+      </div>
     </div>
   </div>
+  
+  <footer class="footer">
+    <p>&copy; 2024 Intellect Design Arena Ltd. All rights reserved.</p>
+  </footer>
 </div>

@@ -3,8 +3,148 @@ body {
     margin: 0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: #f5f7fa;
+    transition: background-color 0.3s, color 0.3s;
 }
 
 html, body {
     height: 100%;
+}
+
+/* Dark Theme Variables */
+body.dark-theme {
+    background-color: #121212 !important;
+    color: #e0e0e0 !important;
+}
+
+/* Dark Theme Overrides for Admin Dashboard */
+body.dark-theme .admin-layout,
+body.dark-theme .sidebar {
+    background-color: #121212 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-theme .dashboard-container,
+body.dark-theme .stat-card,
+body.dark-theme .recent-users-table,
+body.dark-theme .list-view,
+body.dark-theme .search-box-clean,
+body.dark-theme .theme-toggle,
+body.dark-theme .modal-content,
+body.dark-theme .dropdown-menu {
+    background-color: #1e1e1e !important;
+    color: #e0e0e0 !important;
+    border-color: #333 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark-theme .brand-logo-text {
+    color: #ffffff !important;
+}
+
+body.dark-theme .nav-item {
+    color: #a0a0a0 !important;
+}
+
+body.dark-theme .nav-item:hover,
+body.dark-theme .nav-item.active {
+    background-color: #2d2d2d !important;
+    color: #ffffff !important;
+}
+
+body.dark-theme .nav-item svg,
+body.dark-theme .nav-item.active svg {
+    color: #ffffff !important;
+}
+
+body.dark-theme .stat-value {
+    color: #ffffff !important;
+}
+
+body.dark-theme .stat-label {
+    color: #a0a0a0 !important;
+}
+
+body.dark-theme .clean-table th {
+    color: #ffffff !important;
+    border-bottom-color: #333 !important;
+}
+
+body.dark-theme .clean-table td {
+    border-bottom-color: #333 !important;
+}
+
+body.dark-theme .name-cell strong {
+    color: #e0e0e0 !important;
+}
+
+body.dark-theme .email-cell {
+    color: #a0a0a0 !important;
+}
+
+body.dark-theme .search-box-clean {
+    color: #ffffff !important;
+}
+
+body.dark-theme .search-box-clean::placeholder {
+    color: #888 !important;
+}
+
+body.dark-theme .dropdown-menu button {
+    color: #e0e0e0 !important;
+}
+
+body.dark-theme .dropdown-menu button:hover {
+    background-color: #2d2d2d !important;
+}
+
+body.dark-theme .modal-header,
+body.dark-theme .modal-footer,
+body.dark-theme .preview-header,
+body.dark-theme .detail-group h3 {
+    border-color: #333 !important;
+}
+
+body.dark-theme .detail-item label {
+    color: #a0a0a0 !important;
+}
+
+body.dark-theme .detail-item span,
+body.dark-theme .detail-item p,
+body.dark-theme .preview-title p {
+    color: #e0e0e0 !important;
+}
+
+body.dark-theme .preview-title h3 {
+    color: #ffffff !important;
+}
+
+body.dark-theme .preview-avatar {
+    border-color: #333 !important;
+}
+
+body.dark-theme .logout-link {
+    background-color: rgba(244, 67, 54, 0.1) !important;
+    border-color: rgba(244, 67, 54, 0.3) !important;
+    color: #ef5350 !important;
+}
+
+body.dark-theme .logout-link svg {
+    color: #ef5350 !important;
+}
+
+body.dark-theme .logout-link:hover {
+    background-color: rgba(244, 67, 54, 0.2) !important;
+}
+
+/* Scrollbar for dark mode */
+body.dark-theme ::-webkit-scrollbar-track {
+    background: #1e1e1e; 
+}
+ 
+body.dark-theme ::-webkit-scrollbar-thumb {
+    background: #444; 
+}
+
+body.dark-theme ::-webkit-scrollbar-thumb:hover {
+    background: #555; 
 }
