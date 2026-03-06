@@ -8,13 +8,75 @@
 
   <div class="stepper-container" *ngIf="!isApproved">
     <div class="stepper">
-      <div class="step" [class.active]="currentStep === 1" (click)="goToStep(1)">1. Personal</div>
-      <div class="step" [class.active]="currentStep === 2" (click)="goToStep(2)">2. Education</div>
-      <div class="step" [class.active]="currentStep === 3" (click)="goToStep(3)">3. Family & Skills</div>
-      <div class="step" [class.active]="currentStep === 4" (click)="goToStep(4)">4. Achievement</div>
-      <div class="step" [class.active]="currentStep === 5" (click)="goToStep(5)">5. Character</div>
-      <div class="step" [class.active]="currentStep === 6" (click)="goToStep(6)">6. Profile</div>
-      <div class="step" [class.active]="currentStep === 7" (click)="goToStep(7)">7. Preview</div>
+      <div class="step" [class.active]="currentStep === 1" [class.completed]="isStepCompleted(1)" (click)="goToStep(1)">
+        <div class="step-circle">
+          <span *ngIf="isStepCompleted(1)">✓</span>
+          <span *ngIf="!isStepCompleted(1)">1</span>
+        </div>
+        <div class="step-label">Personal Details</div>
+        <div class="step-status" *ngIf="currentStep === 1">In Progress</div>
+        <div class="step-status" *ngIf="isStepCompleted(1) && currentStep !== 1">Completed</div>
+      </div>
+      
+      <div class="step" [class.active]="currentStep === 2" [class.completed]="isStepCompleted(2)" (click)="goToStep(2)">
+        <div class="step-circle">
+          <span *ngIf="isStepCompleted(2)">✓</span>
+          <span *ngIf="!isStepCompleted(2)">2</span>
+        </div>
+        <div class="step-label">Education</div>
+        <div class="step-status" *ngIf="currentStep === 2">In Progress</div>
+        <div class="step-status" *ngIf="isStepCompleted(2) && currentStep !== 2">Completed</div>
+      </div>
+      
+      <div class="step" [class.active]="currentStep === 3" [class.completed]="isStepCompleted(3)" (click)="goToStep(3)">
+        <div class="step-circle">
+          <span *ngIf="isStepCompleted(3)">✓</span>
+          <span *ngIf="!isStepCompleted(3)">3</span>
+        </div>
+        <div class="step-label">Family & Skills</div>
+        <div class="step-status" *ngIf="currentStep === 3">In Progress</div>
+        <div class="step-status" *ngIf="isStepCompleted(3) && currentStep !== 3">Completed</div>
+      </div>
+      
+      <div class="step" [class.active]="currentStep === 4" [class.completed]="isStepCompleted(4)" (click)="goToStep(4)">
+        <div class="step-circle">
+          <span *ngIf="isStepCompleted(4)">✓</span>
+          <span *ngIf="!isStepCompleted(4)">4</span>
+        </div>
+        <div class="step-label">Achievement</div>
+        <div class="step-status" *ngIf="currentStep === 4">In Progress</div>
+        <div class="step-status" *ngIf="isStepCompleted(4) && currentStep !== 4">Completed</div>
+      </div>
+      
+      <div class="step" [class.active]="currentStep === 5" [class.completed]="isStepCompleted(5)" (click)="goToStep(5)">
+        <div class="step-circle">
+          <span *ngIf="isStepCompleted(5)">✓</span>
+          <span *ngIf="!isStepCompleted(5)">5</span>
+        </div>
+        <div class="step-label">Character Match</div>
+        <div class="step-status" *ngIf="currentStep === 5">In Progress</div>
+        <div class="step-status" *ngIf="isStepCompleted(5) && currentStep !== 5">Completed</div>
+      </div>
+      
+      <div class="step" [class.active]="currentStep === 6" [class.completed]="isStepCompleted(6)" (click)="goToStep(6)">
+        <div class="step-circle">
+          <span *ngIf="isStepCompleted(6)">✓</span>
+          <span *ngIf="!isStepCompleted(6)">6</span>
+        </div>
+        <div class="step-label">LinkedIn & Photo</div>
+        <div class="step-status" *ngIf="currentStep === 6">In Progress</div>
+        <div class="step-status" *ngIf="isStepCompleted(6) && currentStep !== 6">Completed</div>
+      </div>
+      
+      <div class="step" [class.active]="currentStep === 7" [class.completed]="isStepCompleted(7)" (click)="goToStep(7)">
+        <div class="step-circle">
+          <span *ngIf="isStepCompleted(7)">✓</span>
+          <span *ngIf="!isStepCompleted(7)">7</span>
+        </div>
+        <div class="step-label">Preview & Submit</div>
+        <div class="step-status" *ngIf="currentStep === 7">In Progress</div>
+        <div class="step-status" *ngIf="isStepCompleted(7) && currentStep !== 7">Completed</div>
+      </div>
     </div>
   </div>
 
@@ -34,36 +96,53 @@
         <div class="row">
           <div class="col form-group">
             <label>Full Name</label>
-            <input type="text" [(ngModel)]="employee.fullName" (blur)="capitalizeField('fullName')" name="fullName" class="form-control">
+            <input type="text" [(ngModel)]="employee.fullName" (blur)="capitalizeField('fullName')" name="fullName" class="form-control" required #fullName="ngModel">
             <small class="form-text text-muted">Example: John Doe</small>
+            <div *ngIf="fullName.invalid && (fullName.dirty || fullName.touched)" class="text-danger">
+              Full Name is required.
+            </div>
           </div>
           <div class="col form-group">
             <label>Phone Number</label>
-            <input type="tel" [(ngModel)]="employee.phoneNumber" name="phoneNumber" class="form-control" pattern="[0-9]{10}" maxlength="10">
+            <input type="tel" [(ngModel)]="employee.phoneNumber" (keypress)="validateNumericInput($event)" name="phoneNumber" class="form-control" pattern="[0-9]{10}" maxlength="10" required #phoneNumber="ngModel">
             <small class="form-text text-muted">Example: 9876543210</small>
+            <div *ngIf="phoneNumber.invalid && (phoneNumber.dirty || phoneNumber.touched)" class="text-danger">
+              <div *ngIf="phoneNumber.errors?.['required']">Phone Number is required.</div>
+              <div *ngIf="phoneNumber.errors?.['pattern']">Phone Number must be 10 digits.</div>
+            </div>
           </div>
         </div>
 
         <div class="row">
           <div class="col form-group">
             <label>Personal Email</label>
-            <input type="email" [(ngModel)]="employee.personalEmail" name="personalEmail" class="form-control" email>
+            <input type="email" [(ngModel)]="employee.personalEmail" name="personalEmail" class="form-control" email required #personalEmail="ngModel">
             <small class="form-text text-muted">Example: john.doe@gmail.com</small>
+            <div *ngIf="personalEmail.invalid && (personalEmail.dirty || personalEmail.touched)" class="text-danger">
+              <div *ngIf="personalEmail.errors?.['required']">Personal Email is required.</div>
+              <div *ngIf="personalEmail.errors?.['email']">Invalid email format.</div>
+            </div>
             <small class="text-danger" *ngIf="employee.personalEmail && employee.personalEmail === employee.email">
               Personal email cannot be the same as official email.
             </small>
           </div>
           <div class="col form-group">
             <label>City</label>
-            <input type="text" [(ngModel)]="employee.city" (blur)="capitalizeField('city')" name="city" class="form-control">
+            <input type="text" [(ngModel)]="employee.city" (blur)="capitalizeField('city')" name="city" class="form-control" required #city="ngModel">
             <small class="form-text text-muted">Example: Mumbai</small>
+            <div *ngIf="city.invalid && (city.dirty || city.touched)" class="text-danger">
+              City is required.
+            </div>
           </div>
         </div>
 
         <div class="form-group">
           <label>State</label>
-          <input type="text" [(ngModel)]="employee.state" (blur)="capitalizeField('state')" name="state" class="form-control">
+          <input type="text" [(ngModel)]="employee.state" (blur)="capitalizeField('state')" name="state" class="form-control" required #state="ngModel">
           <small class="form-text text-muted">Example: Maharashtra</small>
+          <div *ngIf="state.invalid && (state.dirty || state.touched)" class="text-danger">
+            State is required.
+          </div>
         </div>
       </div>
 
@@ -73,26 +152,38 @@
         <div class="row">
           <div class="col form-group">
             <label>Degree</label>
-            <input type="text" [(ngModel)]="employee.degree" (blur)="capitalizeField('degree')" name="degree" class="form-control">
+            <input type="text" [(ngModel)]="employee.degree" (blur)="capitalizeField('degree')" name="degree" class="form-control" required #degree="ngModel">
             <small class="form-text text-muted">Example: B.Tech</small>
+            <div *ngIf="degree.invalid && (degree.dirty || degree.touched)" class="text-danger">
+              Degree is required.
+            </div>
           </div>
           <div class="col form-group">
             <label>Specialization</label>
-            <input type="text" [(ngModel)]="employee.specialization" (blur)="capitalizeField('specialization')" name="specialization" class="form-control">
+            <input type="text" [(ngModel)]="employee.specialization" (blur)="capitalizeField('specialization')" name="specialization" class="form-control" required #specialization="ngModel">
             <small class="form-text text-muted">Example: Computer Science</small>
+            <div *ngIf="specialization.invalid && (specialization.dirty || specialization.touched)" class="text-danger">
+              Specialization is required.
+            </div>
           </div>
         </div>
 
         <div class="form-group">
           <label>College</label>
-          <input type="text" [(ngModel)]="employee.college" (blur)="capitalizeField('college')" name="college" class="form-control">
+          <input type="text" [(ngModel)]="employee.college" (blur)="capitalizeField('college')" name="college" class="form-control" required #college="ngModel">
           <small class="form-text text-muted">Example: IIT Bombay</small>
+          <div *ngIf="college.invalid && (college.dirty || college.touched)" class="text-danger">
+            College is required.
+          </div>
         </div>
 
         <div class="form-group">
           <label>Graduation City</label>
-          <input type="text" [(ngModel)]="employee.graduationCity" (blur)="capitalizeField('graduationCity')" name="graduationCity" class="form-control">
+          <input type="text" [(ngModel)]="employee.graduationCity" (blur)="capitalizeField('graduationCity')" name="graduationCity" class="form-control" required #graduationCity="ngModel">
           <small class="form-text text-muted">Example: Mumbai</small>
+          <div *ngIf="graduationCity.invalid && (graduationCity.dirty || graduationCity.touched)" class="text-danger">
+            Graduation City is required.
+          </div>
         </div>
       </div>
 
@@ -101,41 +192,56 @@
 
         <div class="form-group">
           <label>Total Number of Family Members</label>
-          <input type="number" [(ngModel)]="employee.familyMembersCount" name="familyMembersCount" (change)="onFamilyCountChange()" class="form-control">
-          <small class="form-text text-muted">Example: 4</small>
+          <input type="number" [(ngModel)]="employee.familyMembersCount" (keypress)="validateNumericInput($event)" name="familyMembersCount" (change)="onFamilyCountChange()" class="form-control" required min="1" #familyCount="ngModel">
+          <small class="form-text text-muted">e.g., 4 (including yourself)</small>
+          <div *ngIf="familyCount.invalid && (familyCount.dirty || familyCount.touched)" class="text-danger">
+             At least 1 family member required.
+          </div>
         </div>
 
         <div *ngFor="let rel of employee.familyRelations; let i = index; trackBy: trackByIndex" class="form-group">
           <label *ngIf="i === 0">Relation (Self)</label>
           <label *ngIf="i > 0">Family Member {{ i + 1 }} Relation</label>
-          <input type="text" [(ngModel)]="employee.familyRelations[i]" (blur)="capitalizeArrayItem('familyRelations', i)" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'">
+          <input type="text" [(ngModel)]="employee.familyRelations[i]" (blur)="capitalizeArrayItem('familyRelations', i)" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'" required #relInput="ngModel">
           <small class="form-text text-muted" *ngIf="!(i === 0 && employee.familyRelations[0] === 'Me')">Example: Father</small>
+          <div *ngIf="relInput.invalid && (relInput.dirty || relInput.touched)" class="text-danger">
+            Relation is required.
+          </div>
         </div>
 
         <div class="row">
           <div class="col form-group">
             <label>Current Residential Location</label>
-            <input type="text" [(ngModel)]="employee.currentCity" (blur)="capitalizeField('currentCity')" name="currentCity" class="form-control">
+            <input type="text" [(ngModel)]="employee.currentCity" (blur)="capitalizeField('currentCity')" name="currentCity" class="form-control" required #currentCity="ngModel">
             <small class="form-text text-muted">Example: Bangalore</small>
+            <div *ngIf="currentCity.invalid && (currentCity.dirty || currentCity.touched)" class="text-danger">
+              Current Residential Location is required.
+            </div>
           </div>
         </div>
 
         <div class="form-group">
           <label>Technical Skills</label>
           <div class="row">
-            <input type="text" [(ngModel)]="employee.technicalSkills[0]" (blur)="capitalizeArrayItem('technicalSkills', 0)" name="techSkill1" class="form-control col">
-            <input type="text" [(ngModel)]="employee.technicalSkills[1]" (blur)="capitalizeArrayItem('technicalSkills', 1)" name="techSkill2" class="form-control col">
+            <input type="text" [(ngModel)]="employee.technicalSkills[0]" (blur)="capitalizeArrayItem('technicalSkills', 0)" name="techSkill1" class="form-control col" required #tech1="ngModel">
+            <input type="text" [(ngModel)]="employee.technicalSkills[1]" (blur)="capitalizeArrayItem('technicalSkills', 1)" name="techSkill2" class="form-control col" required #tech2="ngModel">
           </div>
           <small class="form-text text-muted">Example: Java, Angular</small>
+          <div *ngIf="(tech1.invalid && (tech1.dirty || tech1.touched)) || (tech2.invalid && (tech2.dirty || tech2.touched))" class="text-danger">
+            Both technical skills are required.
+          </div>
         </div>
 
         <div class="form-group">
           <label>Interpersonal Skills</label>
           <div class="row">
-            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[0]" (blur)="capitalizeArrayItem('nonTechnicalSkills', 0)" name="nonTechSkill1" class="form-control col">
-            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[1]" (blur)="capitalizeArrayItem('nonTechnicalSkills', 1)" name="nonTechSkill2" class="form-control col">
+            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[0]" (blur)="capitalizeArrayItem('nonTechnicalSkills', 0)" name="nonTechSkill1" class="form-control col" required #nonTech1="ngModel">
+            <input type="text" [(ngModel)]="employee.nonTechnicalSkills[1]" (blur)="capitalizeArrayItem('nonTechnicalSkills', 1)" name="nonTechSkill2" class="form-control col" required #nonTech2="ngModel">
           </div>
           <small class="form-text text-muted">Example: Leadership, Communication</small>
+          <div *ngIf="(nonTech1.invalid && (nonTech1.dirty || nonTech1.touched)) || (nonTech2.invalid && (nonTech2.dirty || nonTech2.touched))" class="text-danger">
+            Both interpersonal skills are required.
+          </div>
         </div>
       </div>
 
@@ -143,29 +249,38 @@
         <h2>4. My Proudest Achievement</h2>
         <div class="form-group">
           <label>What is the biggest achivement that is closest to your heart?</label>
-          <textarea [(ngModel)]="employee.biggestAchievement" (input)="onAchievementInput($event)" name="biggestAchievement" rows="4" class="form-control"></textarea>
+          <textarea [(ngModel)]="employee.biggestAchievement" (input)="onAchievementInput($event)" name="biggestAchievement" rows="4" class="form-control" required #achievement="ngModel"></textarea>
           <small class="form-text text-muted">Example: Finishing my first marathon felt amazing, especially when I almost gave up. Overcoming that challenge showed me what I'm truly capable of.</small>
           <small class="text-danger" *ngIf="employee.biggestAchievement && employee.biggestAchievement.trim().split(' ').length > 30">
             Word count exceeded: {{ employee.biggestAchievement.trim().split(' ').length }}/30
           </small>
+          <div *ngIf="achievement.invalid && (achievement.dirty || achievement.touched)" class="text-danger">
+            Achievement is required.
+          </div>
         </div>
       </div>
 
       <div *ngIf="currentStep === 5" class="form-section">
         <h2>5. Trusted Fictional Character</h2>
-        <div class="row">
-          <div class="col form-group">
-            <label>if put up in any complex task/situation which fictional character whould you choose?</label>
-            <input type="text" [(ngModel)]="employee.fictionalCharacter" name="fictionalCharacter" class="form-control" (blur)="validateFictionalCharacter()">
-            <small class="form-text text-muted">Example: Iron Man</small>
-            <div *ngIf="isValidating" class="text-info">Validating...</div>
-            <div *ngIf="validationStatus === 'success'" class="text-success">{{ validationMessage }}</div>
-            <div *ngIf="validationStatus === 'error'" class="text-danger">{{ validationMessage }}</div>
+        
+        <div class="form-group">
+          <label>if put up in any complex task/situation which fictional character whould you choose?</label>
+          <input type="text" [(ngModel)]="employee.fictionalCharacter" name="fictionalCharacter" class="form-control" (blur)="validateFictionalCharacter()" required #character="ngModel">
+          <small class="form-text text-muted">Example: Iron Man</small>
+          <div *ngIf="isValidating" class="text-info">Validating...</div>
+          <div *ngIf="validationStatus === 'success'" class="text-success">{{ validationMessage }}</div>
+          <div *ngIf="validationStatus === 'error'" class="text-danger">{{ validationMessage }}</div>
+          <div *ngIf="character.invalid && (character.dirty || character.touched)" class="text-danger">
+            Fictional Character is required.
           </div>
-          <div class="col form-group">
-            <label>Why</label>
-            <input type="text" [(ngModel)]="employee.fictionalCharacterReason" name="fictionalCharacterReason" class="form-control">
-            <small class="form-text text-muted">Give the reason in a one-line.</small>
+        </div>
+
+        <div class="form-group">
+          <label>Why</label>
+          <input type="text" [(ngModel)]="employee.fictionalCharacterReason" name="fictionalCharacterReason" class="form-control" required #reason="ngModel">
+          <small class="form-text text-muted">Give the reason in a one-line.</small>
+          <div *ngIf="reason.invalid && (reason.dirty || reason.touched)" class="text-danger">
+            Reason is required.
           </div>
         </div>
       </div>
@@ -176,14 +291,20 @@
           <label>LinkedIn Profile</label>
           <div class="input-group" style="display: flex; align-items: center;">
             <span class="input-group-text" style="padding: 0.5rem; background: #eee; border: 1px solid #ced4da; border-right: none;">www.linkedin.com/in/</span>
-            <input type="text" [(ngModel)]="linkedinId" name="linkedinId" class="form-control" style="border-left: none; border-radius: 0 4px 4px 0;">
+            <input type="text" [(ngModel)]="linkedinId" name="linkedinId" class="form-control" style="border-left: none; border-radius: 0 4px 4px 0;" required #linkedin="ngModel">
           </div>
           <small class="form-text text-muted">Example: johndoe123</small>
+          <div *ngIf="linkedin.invalid && (linkedin.dirty || linkedin.touched)" class="text-danger">
+            LinkedIn Profile is required.
+          </div>
         </div>
 
         <div class="form-group">
           <label>Profile Image</label>
-          <input type="file" (change)="onFileSelected($event)" accept="image/*" class="form-control">
+          <input type="file" (change)="onFileSelected($event)" accept="image/*" class="form-control" required #fileInput>
+          <div *ngIf="!employee.profileImageBase64 && (fileInput.classList.contains('ng-touched') || fileInput.classList.contains('ng-dirty'))" class="text-danger">
+            Profile Image is required.
+          </div>
           <div *ngIf="employee.profileImageBase64" style="margin-top: 10px;">
             <img [src]="employee.profileImageBase64" class="preview-image" alt="Profile Preview">
           </div>

@@ -115,19 +115,10 @@ export class EmployeeFormComponent implements OnInit {
     }
   }
 
-  isCurrentStepValid(): boolean {
-    switch (this.currentStep) {
+  isStepCompleted(step: number): boolean {
+    switch (step) {
       case 1:
-        const basicValid = !!this.employee.fullName && !!this.employee.personalEmail && !!this.employee.phoneNumber && !!this.employee.city && !!this.employee.state;
-        if (!basicValid) return false;
-        
-        // Personal Email Validation
-        if (this.employee.personalEmail === this.employee.email) {
-          // Ideally show error message, but for now just return false or rely on template error
-          // Assuming user will notice
-          return false; 
-        }
-        return true;
+        return !!this.employee.fullName && !!this.employee.personalEmail && !!this.employee.phoneNumber && !!this.employee.city && !!this.employee.state && this.employee.personalEmail !== this.employee.email;
       case 2:
         return !!this.employee.degree && !!this.employee.specialization && !!this.employee.college && !!this.employee.graduationCity;
       case 3:
@@ -135,16 +126,26 @@ export class EmployeeFormComponent implements OnInit {
         const skillsValid = this.employee.technicalSkills.every((s: string) => !!s) && this.employee.nonTechnicalSkills.every((s: string) => !!s);
         return !!this.employee.familyMembersCount && relationsValid && !!this.employee.currentCity && skillsValid;
       case 4:
-        if (!this.employee.biggestAchievement) return false;
-        // Word count validation (max 30 words)
-        const wordCount = this.employee.biggestAchievement.trim().split(/\s+/).length;
-        return wordCount <= 30;
+        const wordCount = this.employee.biggestAchievement ? this.employee.biggestAchievement.trim().split(/\s+/).length : 0;
+        return !!this.employee.biggestAchievement && wordCount <= 30;
       case 5:
         return !!this.employee.fictionalCharacter && !!this.employee.fictionalCharacterReason;
       case 6:
-        return !!this.linkedinId; // Image is optional but good to have
+        return !!this.linkedinId && !!this.employee.profileImageBase64;
       default:
-        return true;
+        return false;
+    }
+  }
+
+  isCurrentStepValid(): boolean {
+    return this.isStepCompleted(this.currentStep);
+  }
+
+  validateNumericInput(event: any) {
+    const pattern = /[0-9]/;
+    const inputChar = String.fromCharCode(event.charCode);
+    if (!pattern.test(inputChar)) {
+      event.preventDefault();
     }
   }
 

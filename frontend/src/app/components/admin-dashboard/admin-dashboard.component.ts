@@ -255,7 +255,9 @@ export class AdminDashboardComponent implements OnInit {
            const canvas = await html2canvas(element, { 
              useCORS: true, 
              scale: 2,
-             backgroundColor: null // Transparent background if needed, or white default
+             backgroundColor: null,
+             logging: true,
+             allowTaint: true
            });
            const dataUrl = canvas.toDataURL('image/png');
            const base64 = dataUrl.split(',')[1];
@@ -291,7 +293,9 @@ export class AdminDashboardComponent implements OnInit {
         const canvas = await html2canvas(element, { 
           useCORS: true, 
           scale: 2,
-          backgroundColor: '#ffffff'
+          backgroundColor: null,
+          logging: true,
+          allowTaint: true
         });
 
         const fileName = `${user.fullName.replace(/\s+/g, '_')}_Parichay`;

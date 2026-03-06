@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
@@ -34,19 +35,34 @@ public class Employee {
     private String email;
 
     @Email(message = "Invalid personal email format")
+    @NotBlank(message = "Personal email is required")
     private String personalEmail;
 
+    @Pattern(regexp = "^\\d{10}$", message = "Phone number must be 10 digits")
+    @NotBlank(message = "Phone number is required")
     private String phoneNumber;
+
+    @NotBlank(message = "City is required")
     private String city;
+
+    @NotBlank(message = "State is required")
     private String state;
 
     // Section 2: Education Details
+    @NotBlank(message = "Degree is required")
     private String degree;
+
+    @NotBlank(message = "Specialization is required")
     private String specialization;
+
+    @NotBlank(message = "College is required")
     private String college;
+
+    @NotBlank(message = "Graduation City is required")
     private String graduationCity;
 
     // Section 3: Family Background and Skills
+    @NotNull(message = "Family members count is required")
     private Integer familyMembersCount;
 
     @ElementCollection
@@ -55,6 +71,8 @@ public class Employee {
     private List<String> familyRelations = new ArrayList<>();
 
     private String nativeCity;
+
+    @NotBlank(message = "Current residential location is required")
     private String currentCity;
 
     @ElementCollection
@@ -69,13 +87,18 @@ public class Employee {
 
     // Section 4: Achievements
     @Column(length = 1000)
+    @NotBlank(message = "Achievement is required")
     private String biggestAchievement;
 
     // Section 5: Fictional Character
+    @NotBlank(message = "Fictional character is required")
     private String fictionalCharacter;
+
+    @NotBlank(message = "Reason is required")
     private String fictionalCharacterReason;
 
     // Section 6: LinkedIn and Profile
+    @NotBlank(message = "LinkedIn URL is required")
     private String linkedinUrl;
 
     @Lob

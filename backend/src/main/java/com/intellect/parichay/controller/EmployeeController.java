@@ -65,16 +65,16 @@ public class EmployeeController {
         
         if (employeeDTO.getProfileImageBase64() != null && !employeeDTO.getProfileImageBase64().isEmpty()) {
             try {
-                // Remove data:image/png;base64, prefix if present
                 String base64Image = employeeDTO.getProfileImageBase64();
                 if (base64Image.contains(",")) {
                     base64Image = base64Image.split(",")[1];
                 }
                 employee.setProfileImage(Base64.getDecoder().decode(base64Image));
             } catch (IllegalArgumentException e) {
-                // Ignore invalid base64 or log it
-                System.err.println("Invalid Base64 image string: " + e.getMessage());
+                return ResponseEntity.badRequest().body("Invalid profile image format");
             }
+        } else {
+             return ResponseEntity.badRequest().body("Profile image is required");
         }
 
         Employee savedEmployee = employeeRepository.save(employee);
@@ -178,4 +178,5 @@ public class EmployeeController {
             return ResponseEntity.ok().build();
         }).orElse(ResponseEntity.notFound().build());
     }
+    
 }

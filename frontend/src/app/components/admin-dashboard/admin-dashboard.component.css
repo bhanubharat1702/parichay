@@ -518,70 +518,30 @@
 
 /* Parichay Card Generator Styles */
 .parichay-card {
-  width: 800px;
-  height: 450px;
-  background: white;
-  padding: 30px;
-  box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  width: 960px; /* 16:9 ratio */
+  height: 540px;
+  background-image: url('../../../assets/template.jpg');
+  background-size: cover;
+  background-position: center;
   position: relative;
-  display: flex;
-  flex-direction: column;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   color: #333;
-  /* Add a subtle background gradient or texture if needed */
-  background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+  overflow: hidden;
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.logo-left {
-  font-weight: bold;
-  font-size: 24px;
-  color: #333;
-}
-
-.logo-right {
-  font-weight: bold;
-  font-size: 24px;
-  color: #2e7d32; /* Greenish for iLD */
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.card-title {
-  font-size: 24px;
-  color: #8fa3ad;
-  text-transform: uppercase;
-  border-bottom: 2px solid #8fa3ad;
-  width: fit-content;
-  margin-bottom: 20px;
-  letter-spacing: 1px;
-}
-
-.card-body {
-  display: flex;
-  gap: 40px;
-  flex: 1;
-}
-
-.card-left {
-  width: 30%;
-  display: flex;
-  flex-direction: column;
-}
-
-.photo-container {
-  width: 100%;
-  aspect-ratio: 3/4;
-  background: #eee;
-  margin-bottom: 15px;
+/* Photo */
+.photo-wrapper {
+  position: absolute;
+  top: 145px;
+  left: 90px;
+  width: 150px;
+  height: 170px;
   overflow: hidden;
   border-radius: 4px;
+  z-index: 2;
 }
 
 .card-photo {
@@ -590,66 +550,84 @@
   object-fit: cover;
 }
 
+/* Name */
 .card-name {
-  font-size: 20px;
+  position: absolute;
+  top: 330px;
+  left: 60px;
+  width: 250px;
+  font-size: 24px;
   font-weight: bold;
   color: #1b4d3e;
-  margin: 0 0 15px 0;
   line-height: 1.2;
+  text-align: center; /* Centered under photo area */
+  z-index: 2;
 }
 
+/* Contact Info */
 .contact-info {
+  position: absolute;
+  top: 400px;
+  left: 60px;
+  width: 280px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 12px;
-  color: #555;
+  font-size: 13px;
+  color: #444;
+  z-index: 2;
 }
 
 .contact-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  word-break: break-all;
+  gap: 10px;
 }
 
 .contact-item .icon {
   width: 16px;
   text-align: center;
-  color: #a08c5b; /* Gold/Brownish color from image */
+  font-size: 14px;
 }
 
-.card-right {
-  flex: 1;
+/* Right Side Content Area */
+.content-area {
+  position: absolute;
+  top: 80px;
+  left: 420px;
+  right: 50px;
+  bottom: 40px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 25px; /* Adjust spacing between sections */
+  z-index: 2;
 }
 
 .section h3 {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: bold;
   color: #1b4d3e;
-  margin: 0 0 5px 0;
+  margin: 0 0 6px 0;
 }
 
 .section p {
-  font-size: 12px;
+  font-size: 14px;
   margin: 0;
-  line-height: 1.4;
-  color: #333;
+  line-height: 1.5;
+  color: #222;
 }
 
 .skills-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .chip {
-  background: #dcedc8; /* Light green */
-  padding: 4px 12px;
-  border-radius: 4px;
-  font-size: 12px;
+  background: #dcedc8;
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-size: 13px;
   color: #333;
+  font-weight: 500;
 }

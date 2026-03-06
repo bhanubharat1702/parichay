@@ -347,63 +347,58 @@
   <!-- Hidden Card Template for Generation -->
   <div id="parichay-card-container" style="position: absolute; left: -9999px; top: 0;">
     <div id="parichay-card" class="parichay-card" *ngIf="cardUser">
-      <!-- Design implementation based on user image -->
-      <div class="card-header">
-         <div class="logo-left">intellect</div>
-         <div class="logo-right">iLD</div>
+      <!-- Background Image is set in CSS -->
+      
+      <!-- Photo -->
+      <div class="photo-wrapper">
+        <img [src]="getProfileImage(cardUser)" class="card-photo" crossorigin="anonymous">
+      </div>
+
+      <!-- Name -->
+      <div class="card-name">{{ cardUser.fullName }}</div>
+      
+      <!-- Contact Info -->
+      <div class="contact-info">
+         <div class="contact-item">
+            <span class="icon">🌐</span> {{ cardUser.email }}
+         </div>
+         <div class="contact-item" *ngIf="cardUser.linkedinUrl">
+            <span class="icon">in</span> {{ cardUser.linkedinUrl }}
+         </div>
+         <div class="contact-item">
+            <span class="icon">📍</span> {{ cardUser.city }}, {{ cardUser.state }}
+         </div>
       </div>
       
-      <div class="card-title">PARICHAY</div>
-      
-      <div class="card-body">
-         <div class="card-left">
-            <div class="photo-container">
-               <img [src]="getProfileImage(cardUser)" class="card-photo" crossorigin="anonymous">
-            </div>
-            <h2 class="card-name">{{ cardUser.fullName }}</h2>
-            
-            <div class="contact-info">
-               <div class="contact-item">
-                  <span class="icon">📧</span> {{ cardUser.email }}
-               </div>
-               <div class="contact-item" *ngIf="cardUser.linkedinUrl">
-                  <span class="icon">in</span> {{ cardUser.linkedinUrl }}
-               </div>
-               <div class="contact-item">
-                  <span class="icon">📍</span> {{ cardUser.city }}, {{ cardUser.state }}
-               </div>
-            </div>
-         </div>
-         
-         <div class="card-right">
-            <div class="section">
-               <h3>Family Background</h3>
-               <p>We're a family of {{ cardUser.familyMembersCount }} - {{ cardUser.familyRelations?.join(', ') }}. We are from {{ cardUser.nativeCity }}.</p>
-            </div>
-            
-            <div class="section">
-               <h3>Educational Background</h3>
-               <p>{{ cardUser.degree }}, {{ cardUser.college }}, {{ cardUser.graduationCity }}</p>
-            </div>
-            
-            <div class="section">
-               <h3>Skills</h3>
-               <div class="skills-chips">
-                  <span class="chip" *ngFor="let skill of cardUser.technicalSkills">{{ skill }}</span>
-                  <span class="chip" *ngFor="let skill of cardUser.nonTechnicalSkills">{{ skill }}</span>
-               </div>
-            </div>
-            
-            <div class="section">
-               <h3>My biggest achievement that is closest to my heart</h3>
-               <p>{{ cardUser.biggestAchievement }}</p>
-            </div>
-            
-            <div class="section">
-               <h3>Fictional character I would choose if put in any complex task/situation</h3>
-               <p>{{ cardUser.fictionalCharacter }}. {{ cardUser.fictionalCharacterReason }}</p>
-            </div>
-         </div>
+      <!-- Right Side Content -->
+      <div class="content-area">
+        <div class="section family">
+           <h3>Family Background</h3>
+           <p>We're a family of {{ cardUser.familyMembersCount }} - {{ cardUser.familyRelations?.join(', ') }}. We are from {{ cardUser.nativeCity }}.</p>
+        </div>
+        
+        <div class="section education">
+           <h3>Educational Background</h3>
+           <p>{{ cardUser.degree }}, {{ cardUser.college }}, {{ cardUser.graduationCity }}</p>
+        </div>
+        
+        <div class="section skills">
+           <h3>Skills</h3>
+           <div class="skills-chips">
+              <span class="chip" *ngFor="let skill of cardUser.technicalSkills">{{ skill }}</span>
+              <span class="chip" *ngFor="let skill of cardUser.nonTechnicalSkills">{{ skill }}</span>
+           </div>
+        </div>
+        
+        <div class="section achievement">
+           <h3>My biggest achievement that is closest to my heart</h3>
+           <p>{{ cardUser.biggestAchievement }}</p>
+        </div>
+        
+        <div class="section character">
+           <h3>Fictional character I would choose if put in any complex task/situation</h3>
+           <p>{{ cardUser.fictionalCharacter }}. {{ cardUser.fictionalCharacterReason }}</p>
+        </div>
       </div>
     </div>
   </div>
