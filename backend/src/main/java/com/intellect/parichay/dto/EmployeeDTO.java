@@ -45,6 +45,8 @@ public class EmployeeDTO {
     // Section 6
     private String linkedinUrl;
     private String profileImageBase64; // For transferring image as string
+    private String status;
+    private String rejectionReason;
 
     // Getters and Setters
     public String getFullName() { return fullName; }
@@ -109,4 +111,10 @@ public class EmployeeDTO {
 
     public String getProfileImageBase64() { return profileImageBase64; }
     public void setProfileImageBase64(String profileImageBase64) { this.profileImageBase64 = profileImageBase64; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public String getRejectionReason() { return rejectionReason; }
+    public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
 }

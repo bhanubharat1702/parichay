@@ -47,6 +47,8 @@ export class EmployeeFormComponent implements OnInit {
   validationMessage: string = '';
   isValidating: boolean = false;
   
+  rejectionReason: string = '';
+
   constructor(private employeeService: EmployeeService, private router: Router) {}
 
   ngOnInit() {
@@ -85,6 +87,11 @@ export class EmployeeFormComponent implements OnInit {
           // Check status
           if (this.employee.status === 'APPROVED') {
             this.isApproved = true;
+          }
+
+          // Check for rejection reason
+          if (this.employee.status === 'REJECTED' && this.employee.rejectionReason) {
+            this.rejectionReason = this.employee.rejectionReason;
           }
           
           if (this.employee.fictionalCharacter) {
@@ -157,6 +164,14 @@ export class EmployeeFormComponent implements OnInit {
     }
   }
 
+  validateAlphaInput(event: any) {
+    const pattern = /^[a-zA-Z\s]*$/;
+    const inputChar = String.fromCharCode(event.charCode);
+    if (!pattern.test(inputChar)) {
+      event.preventDefault();
+    }
+  }
+
   onFamilyCountChange() {
     const count = this.employee.familyMembersCount;
     if (count < 0) return;
@@ -190,6 +205,11 @@ export class EmployeeFormComponent implements OnInit {
   onFileSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
+      if (file.size > 10 * 1024 * 1024) { // 10MB limit
+        alert('File size exceeds 10MB. Please upload a smaller image.');
+        event.target.value = ''; // Clear the input
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (e: any) => {
         this.employee.profileImageBase64 = e.target.result;

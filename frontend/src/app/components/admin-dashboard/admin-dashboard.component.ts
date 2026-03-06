@@ -185,11 +185,25 @@ export class AdminDashboardComponent implements OnInit {
    * @param status New status (APPROVED/REJECTED)
    */
   updateStatus(id: number, status: string) {
-    if (!confirm(`Are you sure you want to mark this application as ${status}?`)) {
-      return;
+    let rejectionReason = '';
+
+    if (status === 'REJECTED') {
+      const reason = prompt('Please enter the reason for rejection:');
+      if (reason === null) {
+        return; // User cancelled
+      }
+      rejectionReason = reason.trim();
+      if (!rejectionReason) {
+        alert('Rejection reason is required.');
+        return;
+      }
+    } else {
+      if (!confirm(`Are you sure you want to mark this application as ${status}?`)) {
+        return;
+      }
     }
 
-    this.employeeService.updateStatus(id, status).subscribe({
+    this.employeeService.updateStatus(id, status, rejectionReason).subscribe({
       next: () => {
         // Refresh list
         this.fetchEmployees();

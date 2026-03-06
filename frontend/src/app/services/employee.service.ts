@@ -63,10 +63,11 @@ export class EmployeeService {
    * Updates the approval status of an employee.
    * @param id Employee ID.
    * @param status New status (APPROVED/REJECTED).
+   * @param rejectionReason Optional reason for rejection.
    * @returns Observable of the updated status.
    */
-  updateStatus(id: number, status: string): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}/status`, { status });
+  updateStatus(id: number, status: string, rejectionReason?: string): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${id}/status`, { status, rejectionReason });
   }
 
   /**

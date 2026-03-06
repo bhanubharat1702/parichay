@@ -198,12 +198,19 @@ public class EmployeeController {
     @PutMapping("/{id}/status")
     public ResponseEntity<?> updateStatus(@PathVariable Long id, @RequestBody java.util.Map<String, String> statusMap) {
         String status = statusMap.get("status");
+        String rejectionReason = statusMap.get("rejectionReason");
+        
         if (status == null || (!status.equals("APPROVED") && !status.equals("REJECTED") && !status.equals("PENDING"))) {
             return ResponseEntity.badRequest().body("Invalid status. Allowed: PENDING, APPROVED, REJECTED");
         }
         
         return employeeRepository.findById(id).map(employee -> {
             employee.setStatus(status);
+            if ("REJECTED".equals(status) && rejectionReason != null) {
+                employee.setRejectionReason(rejectionReason);
+            } else if ("APPROVED".equals(status)) {
+                employee.setRejectionReason(null); // Clear reason if approved
+            }
             return ResponseEntity.ok(employeeRepository.save(employee));
         }).orElse(ResponseEntity.notFound().build());
     }

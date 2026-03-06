@@ -13,8 +13,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intellect.parichay.dto.CharacterValidationResponse;
 import com.intellect.parichay.model.FictionalCharacter;
 import com.intellect.parichay.repository.FictionalCharacterRepository;
@@ -24,6 +27,7 @@ public class ValidationService {
 
     private final FictionalCharacterRepository repository;
     private final RestTemplate restTemplate;
+    private final ObjectMapper objectMapper;
 
     @Value("${openrouter.api.key}")
     private String apiKey;
@@ -37,11 +41,14 @@ public class ValidationService {
     public ValidationService(FictionalCharacterRepository repository) {
         this.repository = repository;
         this.restTemplate = new RestTemplate();
+        this.objectMapper = new ObjectMapper();
     }
 
     public CharacterValidationResponse validateCharacter(String name, String reason) {
         String trimmedName = name.trim();
         String grammarSuggestion = null;
+
+        System.out.println("Validating character: " + trimmedName);
 
         // 1. Validate Reason Grammar (if provided)
         if (reason != null && !reason.trim().isEmpty()) {
@@ -49,8 +56,14 @@ public class ValidationService {
         }
         
         // 2. Check DB for Character
-        if (repository.existsByName(trimmedName)) {
-            return new CharacterValidationResponse("FICTIONAL", grammarSuggestion);
+        try {
+            if (repository.existsByName(trimmedName)) {
+                System.out.println("Character found in DB: " + trimmedName);
+                return new CharacterValidationResponse("FICTIONAL", grammarSuggestion);
+            }
+        } catch (Exception e) {
+            System.err.println("Database error: " + e.getMessage());
+            // Proceed to AI check even if DB fails
         }
 
         // 3. Call AI API (OpenRouter) for Character Validation
@@ -58,7 +71,11 @@ public class ValidationService {
 
         // 4. Process Response
         if ("FICTIONAL".equals(aiResponse)) {
-            repository.save(new FictionalCharacter(trimmedName));
+            try {
+                repository.save(new FictionalCharacter(trimmedName));
+            } catch (Exception e) {
+                System.err.println("Failed to save to DB: " + e.getMessage());
+            }
             return new CharacterValidationResponse("FICTIONAL", grammarSuggestion);
         } else if ("NOT_FICTIONAL".equals(aiResponse)) {
             return new CharacterValidationResponse("NOT_FICTIONAL", grammarSuggestion);
@@ -70,44 +87,15 @@ public class ValidationService {
 
     private String checkGrammar(String text) {
         try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("Authorization", "Bearer " + apiKey);
-            headers.set("HTTP-Referer", "http://localhost:8080"); 
-            headers.set("X-Title", "Fictional Character Validator");
-
             String prompt = "Check the grammar of the following text: \"" + text + "\". If there are mistakes, provide the corrected version. If it is correct, reply with \"CORRECT\". Do not add any other text.";
+            String content = callAi(prompt);
             
-            Map<String, Object> requestBody = new HashMap<>();
-            requestBody.put("model", apiModel);
-            
-            Map<String, String> message = new HashMap<>();
-            message.put("role", "user");
-            message.put("content", prompt);
-            
-            requestBody.put("messages", Collections.singletonList(message));
-
-            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
-
-            ResponseEntity<Map> response = restTemplate.exchange(apiUrl, HttpMethod.POST, entity, Map.class);
-            
-            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                Map<String, Object> body = response.getBody();
-                List<Map<String, Object>> choices = (List<Map<String, Object>>) body.get("choices");
-                if (choices != null && !choices.isEmpty()) {
-                    Map<String, Object> choice = choices.get(0);
-                    Map<String, Object> messageObj = (Map<String, Object>) choice.get("message");
-                    if (messageObj != null) {
-                        String content = (String) messageObj.get("content");
-                        if (content != null) {
-                            String trimmed = content.trim();
-                            if ("CORRECT".equalsIgnoreCase(trimmed) || trimmed.contains("CORRECT")) {
-                                return null; // No suggestion needed
-                            }
-                            return trimmed;
-                        }
-                    }
+            if (content != null) {
+                String trimmed = content.trim();
+                if ("CORRECT".equalsIgnoreCase(trimmed) || trimmed.contains("CORRECT")) {
+                    return null; // No suggestion needed
                 }
+                return trimmed;
             }
             return null;
         } catch (Exception e) {
@@ -117,16 +105,35 @@ public class ValidationService {
     }
 
     private String callOpenRouterApi(String characterName) {
+        String prompt = "Is \"" + characterName + "\" a fictional character? Reply with strictly one word: FICTIONAL or NOT_FICTIONAL. Do not include any punctuation or extra text.";
         try {
-            System.out.println("Calling OpenRouter API for: " + characterName);
+            String content = callAi(prompt);
+            if (content != null) {
+                String normalized = content.trim().toUpperCase();
+                System.out.println("AI Response Content: " + content);
+                if (normalized.contains("NOT_FICTIONAL")) {
+                    return "NOT_FICTIONAL";
+                } else if (normalized.contains("FICTIONAL")) {
+                    return "FICTIONAL";
+                } else {
+                    return normalized.replaceAll("[^A-Z_]", "");
+                }
+            }
+            return "ERROR";
+        } catch (Exception e) {
+            System.err.println("AI Call Failed: " + e.getMessage());
+            throw new RuntimeException("AI Service Unavailable: " + e.getMessage());
+        }
+    }
+
+    private String callAi(String prompt) {
+        try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.set("Authorization", "Bearer " + apiKey);
             headers.set("HTTP-Referer", "http://localhost:8080"); 
             headers.set("X-Title", "Fictional Character Validator");
 
-            String prompt = "Is \"" + characterName + "\" a fictional character? Reply with strictly one word: FICTIONAL or NOT_FICTIONAL. Do not include any punctuation or extra text.";
-            
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("model", apiModel);
             
@@ -138,40 +145,25 @@ public class ValidationService {
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
-            System.out.println("Sending request to: " + apiUrl);
-            System.out.println("Request Body: " + requestBody);
-
-            ResponseEntity<Map> response = restTemplate.exchange(apiUrl, HttpMethod.POST, entity, Map.class);
+            System.out.println("Sending AI request to: " + apiUrl);
             
-            System.out.println("Response Status: " + response.getStatusCode());
-            System.out.println("Response Body: " + response.getBody());
-
+            ResponseEntity<String> response = restTemplate.exchange(apiUrl, HttpMethod.POST, entity, String.class);
+            
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                Map<String, Object> body = response.getBody();
-                List<Map<String, Object>> choices = (List<Map<String, Object>>) body.get("choices");
-                if (choices != null && !choices.isEmpty()) {
-                    Map<String, Object> choice = choices.get(0);
-                    Map<String, Object> messageObj = (Map<String, Object>) choice.get("message");
-                    if (messageObj != null) {
-                        String content = (String) messageObj.get("content");
-                        if (content != null) {
-                            String normalized = content.trim().toUpperCase();
-                            System.out.println("AI Response Content: " + content);
-                            if (normalized.contains("NOT_FICTIONAL")) {
-                                return "NOT_FICTIONAL";
-                            } else if (normalized.contains("FICTIONAL")) {
-                                return "FICTIONAL";
-                            } else {
-                                return normalized.replaceAll("[^A-Z_]", "");
-                            }
-                        }
-                    }
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode choices = root.path("choices");
+                if (choices.isArray() && choices.size() > 0) {
+                    JsonNode messageNode = choices.get(0).path("message");
+                    return messageNode.path("content").asText();
                 }
             }
-            return "ERROR";
+            return null;
+        } catch (HttpClientErrorException e) {
+            System.err.println("Client Error: " + e.getStatusCode() + " " + e.getResponseBodyAsString());
+            throw new RuntimeException("AI Client Error: " + e.getResponseBodyAsString());
         } catch (Exception e) {
             e.printStackTrace();
-            throw new RuntimeException("AI Service Unavailable: " + e.getMessage());
+            throw new RuntimeException("AI Error: " + e.getMessage());
         }
     }
 }

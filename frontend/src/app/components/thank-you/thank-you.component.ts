@@ -11,9 +11,11 @@ export class ThankYouComponent {
   constructor(private router: Router) {}
 
   editResponse() {
-    // Navigate back to employee form for editing
-    // In a real app, you might want to pass a flag or ID to enable 'edit mode'
-    // For now, we just redirect as per requirement (functionality to be added later)
     this.router.navigate(['/employee-form']);
+  }
+
+  goToHome() {
+    localStorage.removeItem('userEmail');
+    this.router.navigate(['/']);
   }
 }

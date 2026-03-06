@@ -81,6 +81,12 @@
   </div>
 
   <div class="form-content" *ngIf="!isApproved">
+    <div *ngIf="rejectionReason" class="alert alert-danger" style="margin: 20px 0; padding: 15px; background-color: #f8d7da; color: #721c24; border-color: #f5c6cb; border-radius: 5px; position: relative;">
+      <button type="button" class="close" (click)="rejectionReason = ''" style="position: absolute; right: 10px; top: 10px; background: none; border: none; font-size: 20px; cursor: pointer; color: #721c24;">&times;</button>
+      <strong>Application Rejected:</strong> {{ rejectionReason }}
+      <p style="margin-top: 5px; margin-bottom: 0;">Please correct the details and resubmit.</p>
+    </div>
+
     <form #empForm="ngForm" (ngSubmit)="submitForm()">
       <div *ngIf="currentStep === 1" class="form-section">
         <h2>1. Personal Details</h2>
@@ -96,7 +102,7 @@
         <div class="row">
           <div class="col form-group">
             <label>Full Name</label>
-            <input type="text" [(ngModel)]="employee.fullName" (blur)="capitalizeField('fullName')" name="fullName" class="form-control" required #fullName="ngModel">
+            <input type="text" [(ngModel)]="employee.fullName" (keypress)="validateAlphaInput($event)" (blur)="capitalizeField('fullName')" name="fullName" class="form-control" required #fullName="ngModel">
             <small class="form-text text-muted">Example: John Doe</small>
             <div *ngIf="fullName.invalid && (fullName.dirty || fullName.touched)" class="text-danger">
               Full Name is required.
@@ -128,7 +134,7 @@
           </div>
           <div class="col form-group">
             <label>City</label>
-            <input type="text" [(ngModel)]="employee.city" (blur)="capitalizeField('city')" name="city" class="form-control" required #city="ngModel">
+            <input type="text" [(ngModel)]="employee.city" (keypress)="validateAlphaInput($event)" (blur)="capitalizeField('city')" name="city" class="form-control" required #city="ngModel">
             <small class="form-text text-muted">Example: Mumbai</small>
             <div *ngIf="city.invalid && (city.dirty || city.touched)" class="text-danger">
               City is required.
@@ -138,7 +144,7 @@
 
         <div class="form-group">
           <label>State</label>
-          <input type="text" [(ngModel)]="employee.state" (blur)="capitalizeField('state')" name="state" class="form-control" required #state="ngModel">
+          <input type="text" [(ngModel)]="employee.state" (keypress)="validateAlphaInput($event)" (blur)="capitalizeField('state')" name="state" class="form-control" required #state="ngModel">
           <small class="form-text text-muted">Example: Maharashtra</small>
           <div *ngIf="state.invalid && (state.dirty || state.touched)" class="text-danger">
             State is required.
@@ -170,7 +176,7 @@
 
         <div class="form-group">
           <label>College</label>
-          <input type="text" [(ngModel)]="employee.college" (blur)="capitalizeField('college')" name="college" class="form-control" required #college="ngModel">
+          <input type="text" [(ngModel)]="employee.college" (keypress)="validateAlphaInput($event)" (blur)="capitalizeField('college')" name="college" class="form-control" required #college="ngModel">
           <small class="form-text text-muted">Example: IIT Bombay</small>
           <div *ngIf="college.invalid && (college.dirty || college.touched)" class="text-danger">
             College is required.
@@ -179,7 +185,7 @@
 
         <div class="form-group">
           <label>Graduation City</label>
-          <input type="text" [(ngModel)]="employee.graduationCity" (blur)="capitalizeField('graduationCity')" name="graduationCity" class="form-control" required #graduationCity="ngModel">
+          <input type="text" [(ngModel)]="employee.graduationCity" (keypress)="validateAlphaInput($event)" (blur)="capitalizeField('graduationCity')" name="graduationCity" class="form-control" required #graduationCity="ngModel">
           <small class="form-text text-muted">Example: Mumbai</small>
           <div *ngIf="graduationCity.invalid && (graduationCity.dirty || graduationCity.touched)" class="text-danger">
             Graduation City is required.
@@ -202,7 +208,7 @@
         <div *ngFor="let rel of employee.familyRelations; let i = index; trackBy: trackByIndex" class="form-group">
           <label *ngIf="i === 0">Relation (Self)</label>
           <label *ngIf="i > 0">Family Member {{ i + 1 }} Relation</label>
-          <input type="text" [(ngModel)]="employee.familyRelations[i]" (blur)="capitalizeArrayItem('familyRelations', i)" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'" required #relInput="ngModel">
+          <input type="text" [(ngModel)]="employee.familyRelations[i]" (keypress)="validateAlphaInput($event)" (blur)="capitalizeArrayItem('familyRelations', i)" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'" required #relInput="ngModel">
           <small class="form-text text-muted" *ngIf="!(i === 0 && employee.familyRelations[0] === 'Me')">Example: Father</small>
           <div *ngIf="relInput.invalid && (relInput.dirty || relInput.touched)" class="text-danger">
             Relation is required.
@@ -212,7 +218,7 @@
         <div class="row">
           <div class="col form-group">
             <label>Current Residential Location</label>
-            <input type="text" [(ngModel)]="employee.currentCity" (blur)="capitalizeField('currentCity')" name="currentCity" class="form-control" required #currentCity="ngModel">
+            <input type="text" [(ngModel)]="employee.currentCity" (keypress)="validateAlphaInput($event)" (blur)="capitalizeField('currentCity')" name="currentCity" class="form-control" required #currentCity="ngModel">
             <small class="form-text text-muted">Example: Bangalore</small>
             <div *ngIf="currentCity.invalid && (currentCity.dirty || currentCity.touched)" class="text-danger">
               Current Residential Location is required.
@@ -301,10 +307,11 @@
 
         <div class="form-group">
           <label>Profile Image</label>
-          <input type="file" (change)="onFileSelected($event)" accept="image/*" class="form-control" required #fileInput>
+          <input type="file" (change)="onFileSelected($event)" accept="image/*" class="form-control" [required]="!employee.profileImageBase64" #fileInput>
           <div *ngIf="!employee.profileImageBase64 && (fileInput.classList.contains('ng-touched') || fileInput.classList.contains('ng-dirty'))" class="text-danger">
             Profile Image is required.
           </div>
+          <small class="form-text text-muted">Max size: 10MB. Previous image is preserved if no new file is selected.</small>
           <div *ngIf="employee.profileImageBase64" style="margin-top: 10px;">
             <img [src]="employee.profileImageBase64" class="preview-image" alt="Profile Preview">
           </div>

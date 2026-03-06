@@ -7,14 +7,14 @@
     <p class="message">Your Parichay application has been submitted successfully.</p>
     
     <div class="info-box">
-      <p>We have received your details. You can review or edit your response within the next 24 hours.</p>
+      <p>We have received your details. You can review or edit your response until the HR approves your application.</p>
     </div>
 
     <div class="actions">
       <button class="btn-primary" (click)="editResponse()">Edit Response</button>
-      <button class="btn-secondary" routerLink="/">Go to Home</button>
+      <button class="btn-secondary" (click)="goToHome()">Go to Home</button>
     </div>
     
-    <p class="note">Note: Editing will be disabled automatically after 24 hours.</p>
+    <p class="note">Note: Once approved by HR, no further modifications will be allowed.</p>
   </div>
 </div>
