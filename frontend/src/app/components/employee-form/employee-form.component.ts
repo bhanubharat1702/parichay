@@ -253,10 +253,10 @@ export class EmployeeFormComponent implements OnInit {
         this.isValidating = false;
         if (response.status === 'FICTIONAL') {
           this.validationStatus = 'success';
-          this.validationMessage = 'Valid character';
+          this.validationMessage = 'Validate character';
         } else {
           this.validationStatus = 'error';
-          this.validationMessage = 'Not valid character';
+          this.validationMessage = 'Not a valid fictional character';
         }
       },
       error: (err) => {

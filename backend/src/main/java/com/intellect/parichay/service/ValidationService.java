@@ -67,21 +67,27 @@ public class ValidationService {
         }
 
         // 3. Call AI API (OpenRouter) for Character Validation
-        String aiResponse = callOpenRouterApi(trimmedName);
-
-        // 4. Process Response
-        if ("FICTIONAL".equals(aiResponse)) {
-            try {
-                repository.save(new FictionalCharacter(trimmedName));
-            } catch (Exception e) {
-                System.err.println("Failed to save to DB: " + e.getMessage());
+        try {
+            String aiResponse = callOpenRouterApi(trimmedName);
+            
+            // 4. Process Response
+            if ("FICTIONAL".equals(aiResponse)) {
+                try {
+                    repository.save(new FictionalCharacter(trimmedName));
+                } catch (Exception e) {
+                    System.err.println("Failed to save to DB: " + e.getMessage());
+                }
+                return new CharacterValidationResponse("FICTIONAL", grammarSuggestion);
+            } else if ("NOT_FICTIONAL".equals(aiResponse)) {
+                return new CharacterValidationResponse("NOT_FICTIONAL", grammarSuggestion);
+            } else {
+                // Unexpected response
+                return new CharacterValidationResponse("ERROR", "Unexpected AI response");
             }
-            return new CharacterValidationResponse("FICTIONAL", grammarSuggestion);
-        } else if ("NOT_FICTIONAL".equals(aiResponse)) {
-            return new CharacterValidationResponse("NOT_FICTIONAL", grammarSuggestion);
-        } else {
-            // Fallback for unexpected AI response or error
-            throw new RuntimeException("Unexpected AI response: " + aiResponse);
+        } catch (Exception e) {
+            // AI Service failed
+            System.err.println("AI Service Validation Failed: " + e.getMessage());
+            return new CharacterValidationResponse("ERROR", "Validation service unavailable");
         }
     }
 
@@ -116,13 +122,16 @@ public class ValidationService {
                 } else if (normalized.contains("FICTIONAL")) {
                     return "FICTIONAL";
                 } else {
+                    // Try to extract if there's extra text
+                    if (content.toUpperCase().contains("NOT_FICTIONAL")) return "NOT_FICTIONAL";
+                    if (content.toUpperCase().contains("FICTIONAL")) return "FICTIONAL";
                     return normalized.replaceAll("[^A-Z_]", "");
                 }
             }
-            return "ERROR";
+            throw new RuntimeException("AI returned empty response");
         } catch (Exception e) {
-            System.err.println("AI Call Failed: " + e.getMessage());
-            throw new RuntimeException("AI Service Unavailable: " + e.getMessage());
+            // Propagate the error instead of fallback
+            throw new RuntimeException(e.getMessage());
         }
     }
 
@@ -136,6 +145,8 @@ public class ValidationService {
 
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("model", apiModel);
+            // Add stream: false to ensure we get a complete JSON response
+            requestBody.put("stream", false); 
             
             Map<String, String> message = new HashMap<>();
             message.put("role", "user");
@@ -150,6 +161,7 @@ public class ValidationService {
             ResponseEntity<String> response = restTemplate.exchange(apiUrl, HttpMethod.POST, entity, String.class);
             
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                // System.out.println("Raw AI Response: " + response.getBody()); // Debug logging
                 JsonNode root = objectMapper.readTree(response.getBody());
                 JsonNode choices = root.path("choices");
                 if (choices.isArray() && choices.size() > 0) {
@@ -160,7 +172,8 @@ public class ValidationService {
             return null;
         } catch (HttpClientErrorException e) {
             System.err.println("Client Error: " + e.getStatusCode() + " " + e.getResponseBodyAsString());
-            throw new RuntimeException("AI Client Error: " + e.getResponseBodyAsString());
+            // Rethrow so it's caught by the caller
+            throw new RuntimeException("AI Client Error: " + e.getStatusCode());
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException("AI Error: " + e.getMessage());

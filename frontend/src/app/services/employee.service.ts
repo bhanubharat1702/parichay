@@ -86,6 +86,6 @@ export class EmployeeService {
    * @returns Observable of the validation result.
    */
   validateCharacter(name: string, reason: string): Observable<any> {
-    return this.http.post('http://localhost:8080/api/validate-character', { name, reason });
+    return this.http.post('http://localhost:8080/api/validate-character', { name: name, reason: reason });
   }
 }
