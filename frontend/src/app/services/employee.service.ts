@@ -88,4 +88,13 @@ export class EmployeeService {
   validateCharacter(name: string, reason: string): Observable<any> {
     return this.http.post('http://localhost:8080/api/validate-character', { name: name, reason: reason });
   }
+
+  /**
+   * Corrects grammar of the provided text.
+   * @param text Input text.
+   * @returns Observable of the correction result.
+   */
+  correctGrammar(text: string): Observable<any> {
+    return this.http.post('http://localhost:8080/api/correct-grammar', { text });
+  }
 }

@@ -255,7 +255,7 @@
         <h2>4. My Proudest Achievement</h2>
         <div class="form-group">
           <label>What is the biggest achivement that is closest to your heart?</label>
-          <textarea [(ngModel)]="employee.biggestAchievement" (input)="onAchievementInput($event)" name="biggestAchievement" rows="4" class="form-control" required #achievement="ngModel"></textarea>
+          <textarea [(ngModel)]="employee.biggestAchievement" (blur)="correctGrammar('biggestAchievement')" name="biggestAchievement" rows="4" class="form-control" required #achievement="ngModel"></textarea>
           <small class="form-text text-muted">Example: Finishing my first marathon felt amazing, especially when I almost gave up. Overcoming that challenge showed me what I'm truly capable of.</small>
           <small class="text-danger" *ngIf="employee.biggestAchievement && employee.biggestAchievement.trim().split(' ').length > 30">
             Word count exceeded: {{ employee.biggestAchievement.trim().split(' ').length }}/30
@@ -283,7 +283,7 @@
 
         <div class="form-group">
           <label>Why</label>
-          <input type="text" [(ngModel)]="employee.fictionalCharacterReason" name="fictionalCharacterReason" class="form-control" required #reason="ngModel">
+          <input type="text" [(ngModel)]="employee.fictionalCharacterReason" (blur)="correctGrammar('fictionalCharacterReason')" name="fictionalCharacterReason" class="form-control" required #reason="ngModel">
           <small class="form-text text-muted">Give the reason in a one-line.</small>
           <div *ngIf="reason.invalid && (reason.dirty || reason.touched)" class="text-danger">
             Reason is required.

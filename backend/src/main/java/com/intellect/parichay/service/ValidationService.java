@@ -91,15 +91,50 @@ public class ValidationService {
         }
     }
 
-    private String checkGrammar(String text) {
+    public String correctText(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return text;
+        }
+        
         try {
-            String prompt = "Check the grammar of the following text: \"" + text + "\". If there are mistakes, provide the corrected version. If it is correct, reply with \"CORRECT\". Do not add any other text.";
+            String prompt = "Correct the grammar and punctuation of the following sentence.\nDo not change the meaning.\nReturn ONLY the corrected sentence text.\nDo not add any explanations, notes, assumptions, or parentheses.\nSentence: \"" + text + "\"";
             String content = callAi(prompt);
             
             if (content != null) {
                 String trimmed = content.trim();
-                if ("CORRECT".equalsIgnoreCase(trimmed) || trimmed.contains("CORRECT")) {
-                    return null; // No suggestion needed
+                // Remove quotes if the AI wraps the output in quotes
+                if (trimmed.startsWith("\"") && trimmed.endsWith("\"") && trimmed.length() > 1) {
+                    trimmed = trimmed.substring(1, trimmed.length() - 1);
+                }
+                // Also remove "Sentence: " prefix if AI echoes it
+                if (trimmed.startsWith("Sentence: ")) {
+                    trimmed = trimmed.substring(10).trim();
+                }
+                // Remove any parenthetical comments at the end if AI still adds them
+                if (trimmed.contains("(") && trimmed.endsWith(")")) {
+                    // This is risky if the user's sentence actually has parentheses, but for this specific issue it helps.
+                    // Better to rely on the prompt first.
+                    // Let's just trust the prompt for now.
+                }
+                return trimmed;
+            }
+            return text; // Fallback to original
+        } catch (Exception e) {
+            System.err.println("Grammar correction failed: " + e.getMessage());
+            return text; // Fallback to original
+        }
+    }
+
+    private String checkGrammar(String text) {
+        try {
+            String prompt = "Correct the grammar and punctuation of the following sentence.\nDo not change the meaning.\nReturn only the corrected sentence.\nSentence: \"" + text + "\"";
+            String content = callAi(prompt);
+            
+            if (content != null) {
+                // Remove quotes if the AI wraps the output in quotes
+                String trimmed = content.trim();
+                if (trimmed.startsWith("\"") && trimmed.endsWith("\"") && trimmed.length() > 1) {
+                    trimmed = trimmed.substring(1, trimmed.length() - 1);
                 }
                 return trimmed;
             }

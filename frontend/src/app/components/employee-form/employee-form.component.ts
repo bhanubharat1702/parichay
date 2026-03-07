@@ -268,6 +268,22 @@ export class EmployeeFormComponent implements OnInit {
     });
   }
 
+  correctGrammar(field: string) {
+    const text = this.employee[field];
+    if (!text || text.trim().length < 5) return; // Only correct if significant text exists
+
+    this.employeeService.correctGrammar(text).subscribe({
+      next: (response) => {
+        if (response && response.correctedText) {
+          this.employee[field] = response.correctedText;
+        }
+      },
+      error: (err) => {
+        console.error('Grammar correction failed', err);
+      }
+    });
+  }
+
   toTitleCase(value: string): string {
     if (!value) return '';
     return value.replace(/\w\S*/g, (txt) => {

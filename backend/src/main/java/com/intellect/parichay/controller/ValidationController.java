@@ -2,6 +2,8 @@ package com.intellect.parichay.controller;
 
 import com.intellect.parichay.dto.CharacterValidationRequest;
 import com.intellect.parichay.dto.CharacterValidationResponse;
+import com.intellect.parichay.dto.GrammarCorrectionRequest;
+import com.intellect.parichay.dto.GrammarCorrectionResponse;
 import com.intellect.parichay.service.ValidationService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -30,5 +32,11 @@ public class ValidationController {
         CharacterValidationResponse response = validationService.validateCharacter(request.getName(), request.getReason());
         System.out.println("ValidationController: Sending response " + response.getStatus());
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/correct-grammar")
+    public ResponseEntity<GrammarCorrectionResponse> correctGrammar(@Valid @RequestBody GrammarCorrectionRequest request) {
+        String corrected = validationService.correctText(request.getText());
+        return ResponseEntity.ok(new GrammarCorrectionResponse(corrected));
     }
 }
