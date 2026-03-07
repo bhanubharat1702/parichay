@@ -48,6 +48,65 @@ export class EmployeeFormComponent implements OnInit {
   isValidating: boolean = false;
   
   rejectionReason: string = '';
+  
+  // States list
+  states: string[] = [
+    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 
+    'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 
+    'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 
+    'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 
+    'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 
+    'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh', 
+    'Lakshadweep', 'Puducherry'
+  ];
+  
+  // Duplicate skill error
+  duplicateSkillError: string = '';
+  // Duplicate relation error
+  duplicateRelationError: string = '';
+  
+  // Cities list
+  cities: string[] = [];
+  
+  // State to City mapping
+  citiesMap: { [key: string]: string[] } = {
+    'Andhra Pradesh': ['Visakhapatnam', 'Vijayawada', 'Guntur', 'Nellore', 'Kurnool', 'Rajahmundry', 'Tirupati', 'Kakinada', 'Kadapa', 'Anantapur'],
+    'Arunachal Pradesh': ['Itanagar', 'Naharlagun', 'Pasighat', 'Namsai', 'Tawang'],
+    'Assam': ['Guwahati', 'Silchar', 'Dibrugarh', 'Jorhat', 'Nagaon', 'Tinsukia', 'Tezpur'],
+    'Bihar': ['Patna', 'Gaya', 'Bhagalpur', 'Muzaffarpur', 'Purnia', 'Darbhanga', 'Bihar Sharif', 'Arrah', 'Begusarai', 'Katihar'],
+    'Chhattisgarh': ['Raipur', 'Bhilai', 'Bilaspur', 'Korba', 'Rajnandgaon', 'Raigarh', 'Jagdalpur', 'Ambikapur'],
+    'Goa': ['Panaji', 'Margao', 'Vasco da Gama', 'Mapusa', 'Ponda'],
+    'Gujarat': ['Ahmedabad', 'Surat', 'Vadodara', 'Rajkot', 'Bhavnagar', 'Jamnagar', 'Junagadh', 'Gandhinagar', 'Gandhidham', 'Anand'],
+    'Haryana': ['Faridabad', 'Gurugram', 'Panipat', 'Ambala', 'Yamunanagar', 'Rohtak', 'Hisar', 'Karnal', 'Sonipat', 'Panchkula'],
+    'Himachal Pradesh': ['Shimla', 'Dharamshala', 'Solan', 'Mandi', 'Baddi', 'Nahan', 'Paonta Sahib', 'Sundarnagar'],
+    'Jharkhand': ['Jamshedpur', 'Dhanbad', 'Ranchi', 'Bokaro Steel City', 'Deoghar', 'Phusro', 'Hazaribagh', 'Giridih', 'Ramgarh', 'Medininagar'],
+    'Karnataka': ['Bangalore', 'Mysore', 'Hubli', 'Mangalore', 'Belgaum', 'Gulbarga', 'Davangere', 'Bellary', 'Bijapur', 'Shimoga'],
+    'Kerala': ['Thiruvananthapuram', 'Kochi', 'Kozhikode', 'Kollam', 'Thrissur', 'Kannur', 'Alappuzha', 'Kottayam', 'Palakkad', 'Manjeri'],
+    'Madhya Pradesh': ['Indore', 'Bhopal', 'Jabalpur', 'Gwalior', 'Ujjain', 'Sagar', 'Dewas', 'Satna', 'Ratlam', 'Rewa'],
+    'Maharashtra': ['Mumbai', 'Pune', 'Nagpur', 'Thane', 'Nashik', 'Kalyan-Dombivli', 'Vasai-Virar', 'Aurangabad', 'Navi Mumbai', 'Solapur'],
+    'Manipur': ['Imphal', 'Thoubal', 'Kakching', 'Ukhrul', 'Jiribam'],
+    'Meghalaya': ['Shillong', 'Tura', 'Jowai', 'Nongpoh', 'Williamnagar'],
+    'Mizoram': ['Aizawl', 'Lunglei', 'Saiha', 'Champhai', 'Kolasib'],
+    'Nagaland': ['Dimapur', 'Kohima', 'Mokokchung', 'Tuensang', 'Wokha'],
+    'Odisha': ['Bhubaneswar', 'Cuttack', 'Rourkela', 'Berhampur', 'Sambalpur', 'Puri', 'Balasore', 'Bhadrak', 'Baripada', 'Jharsuguda'],
+    'Punjab': ['Ludhiana', 'Amritsar', 'Jalandhar', 'Patiala', 'Bathinda', 'Mohali', 'Hoshiarpur', 'Pathankot', 'Moga', 'Abohar'],
+    'Rajasthan': ['Jaipur', 'Jodhpur', 'Kota', 'Bikaner', 'Ajmer', 'Udaipur', 'Bhilwara', 'Alwar', 'Bharatpur', 'Sikar'],
+    'Sikkim': ['Gangtok', 'Namchi', 'Gyalshing', 'Mangan', 'Singtam'],
+    'Tamil Nadu': ['Chennai', 'Coimbatore', 'Madurai', 'Tiruchirappalli', 'Salem', 'Tirunelveli', 'Tiruppur', 'Vellore', 'Erode', 'Thoothukudi'],
+    'Telangana': ['Hyderabad', 'Warangal', 'Nizamabad', 'Khammam', 'Karimnagar', 'Ramagundam', 'Mahbubnagar', 'Nalgonda', 'Adilabad', 'Suryapet'],
+    'Tripura': ['Agartala', 'Dharmanagar', 'Kailasahar', 'Udaipur', 'Belonia'],
+    'Uttar Pradesh': ['Lucknow', 'Kanpur', 'Ghaziabad', 'Agra', 'Meerut', 'Varanasi', 'Prayagraj', 'Bareilly', 'Aligarh', 'Moradabad'],
+    'Uttarakhand': ['Dehradun', 'Haridwar', 'Roorkee', 'Haldwani', 'Rudrapur', 'Kashipur', 'Rishikesh'],
+    'West Bengal': ['Kolkata', 'Asansol', 'Siliguri', 'Durgapur', 'Bardhaman', 'Malda', 'Baharampur', 'Habra', 'Kharagpur', 'Shantipur'],
+    'Andaman and Nicobar Islands': ['Port Blair'],
+    'Chandigarh': ['Chandigarh'],
+    'Dadra and Nagar Haveli and Daman and Diu': ['Daman', 'Diu', 'Silvassa'],
+    'Delhi': ['New Delhi', 'Delhi'],
+    'Jammu and Kashmir': ['Srinagar', 'Jammu', 'Anantnag'],
+    'Ladakh': ['Leh', 'Kargil'],
+    'Lakshadweep': ['Kavaratti'],
+    'Puducherry': ['Puducherry', 'Karaikal', 'Mahe', 'Yanam']
+  };
 
   constructor(private employeeService: EmployeeService, private router: Router) {}
 
@@ -98,6 +157,11 @@ export class EmployeeFormComponent implements OnInit {
             this.validationStatus = 'success';
             this.validationMessage = 'Valid character';
           }
+
+          // Initialize cities if state is present
+          if (this.employee.state) {
+            this.cities = this.citiesMap[this.employee.state] || [];
+          }
         }
       },
       error: (err) => {
@@ -138,7 +202,32 @@ export class EmployeeFormComponent implements OnInit {
         return !!this.employee.degree && !!this.employee.specialization && !!this.employee.college && !!this.employee.graduationCity;
       case 3:
         const relationsValid = this.employee.familyMembersCount > 0 ? this.employee.familyRelations.every((r: string) => !!r) : true;
+        
+        // Check for duplicate relations (case insensitive)
+        const relations = this.employee.familyRelations.map((r: string) => r.trim().toLowerCase()).filter((r: string) => r);
+        const uniqueRelations = new Set(relations);
+        if (relations.length !== uniqueRelations.size) {
+          this.duplicateRelationError = 'Duplicate family members found.';
+          return false;
+        } else {
+          this.duplicateRelationError = '';
+        }
+
         const skillsValid = this.employee.technicalSkills.every((s: string) => !!s) && this.employee.nonTechnicalSkills.every((s: string) => !!s);
+        
+        // Check for duplicate skills
+        const techSkills = this.employee.technicalSkills.map((s: string) => s.trim().toLowerCase()).filter((s: string) => s);
+        const nonTechSkills = this.employee.nonTechnicalSkills.map((s: string) => s.trim().toLowerCase()).filter((s: string) => s);
+        const allSkills = [...techSkills, ...nonTechSkills];
+        const uniqueSkills = new Set(allSkills);
+        
+        if (allSkills.length !== uniqueSkills.size) {
+          this.duplicateSkillError = 'Duplicate skills found. Each skill must be unique.';
+          return false;
+        } else {
+          this.duplicateSkillError = '';
+        }
+
         return !!this.employee.familyMembersCount && relationsValid && !!this.employee.currentCity && skillsValid;
       case 4:
         const wordCount = this.employee.biggestAchievement ? this.employee.biggestAchievement.trim().split(/\s+/).length : 0;
@@ -193,6 +282,19 @@ export class EmployeeFormComponent implements OnInit {
       }
     } else {
       currentRelations.splice(count);
+    }
+  }
+
+  onStateChange() {
+    if (this.employee.state) {
+      this.cities = this.citiesMap[this.employee.state] || [];
+      // Clear city if it doesn't belong to the new state
+      if (this.employee.city && !this.cities.includes(this.employee.city)) {
+        this.employee.city = '';
+      }
+    } else {
+      this.cities = [];
+      this.employee.city = '';
     }
   }
 
@@ -310,7 +412,7 @@ export class EmployeeFormComponent implements OnInit {
     if (this.employeeId) {
       this.employeeService.updateEmployee(this.employeeId, this.employee).subscribe({
         next: () => {
-          alert('Form updated successfully!');
+          this.router.navigate(['/thank-you']);
         },
         error: (err) => {
           console.error('Update failed', err);

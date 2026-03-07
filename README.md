@@ -6,7 +6,7 @@ It consists of a **Spring Boot** backend for secure data handling and an **Angul
 
 ## Project Structure
 
-- `backend/`: Spring Boot application (Java 17)
+- `backend/`: Spring Boot application (Java 17/21)
 - `frontend/`: Angular application (v16)
 
 ## Prerequisites
@@ -14,8 +14,15 @@ It consists of a **Spring Boot** backend for secure data handling and an **Angul
 - Java 17 or higher
 - Node.js & npm
 - Angular CLI 16
+- MySQL Database
 
 ## Getting Started
+
+### Database Setup
+
+1. Ensure MySQL is running.
+2. Create a database named `parichaydb` (or as configured in `application.properties`).
+3. Configure your database credentials in `backend/src/main/resources/application.properties`.
 
 ### Backend Setup
 
@@ -26,11 +33,6 @@ It consists of a **Spring Boot** backend for secure data handling and an **Angul
    ```
    (Or use `mvn spring-boot:run` if Maven is installed globally)
 3. The server will start at `http://localhost:8080`.
-4. **Database Console** (H2 In-Memory DB):
-   - URL: `http://localhost:8080/h2-console`
-   - JDBC URL: `jdbc:h2:mem:parichaydb`
-   - User: `sa`
-   - Password: `password`
 
 ### Frontend Setup
 
@@ -56,7 +58,10 @@ It consists of a **Spring Boot** backend for secure data handling and an **Angul
   - Educational Background
   - Family Information
   - Skills & Achievements
-  - Character Validation (Fictional Character selection)
+  - **AI-Powered Validation**:
+    - **Fictional Character Validation**: Verifies if the chosen character is truly fictional using AI.
+    - **Grammar Correction**: Automatically corrects grammar and punctuation for "Biggest Achievement" and "Reason" fields using AI.
+- **Image Upload**: Upload profile picture (stored as BLOB in database).
 
 ### Admin / HR Portal
 - **HR Login**: Secure admin access (Default Credentials - Username: `admin`, Password: `admin`).
@@ -76,7 +81,8 @@ It consists of a **Spring Boot** backend for secure data handling and an **Angul
 - **Backend**: 
   - Spring Boot 3
   - Spring Data JPA
-  - H2 Database (In-memory)
+  - MySQL Database
+  - OpenRouter AI API (Mistral/Gemma models)
   - Lombok
 - **Frontend**: 
   - Angular 16
@@ -85,6 +91,13 @@ It consists of a **Spring Boot** backend for secure data handling and an **Angul
   - jspdf (for PDF generation)
 
 ## Configuration
+
+### AI Configuration
+The application uses OpenRouter for AI features. Configure the API key in `application.properties`:
+```properties
+openrouter.api.key=YOUR_API_KEY
+openrouter.model=mistralai/mixtral-8x7b-instruct
+```
 
 ### Template Image
 The ID card generation uses a background template located at:

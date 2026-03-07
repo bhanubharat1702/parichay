@@ -11,7 +11,8 @@ import java.util.Base64;
 import java.util.List;
 
 /**
- * Controller for handling employee related operations.
+ * Controller for handling employee-related operations.
+ * Provides endpoints for creating, retrieving, updating, and deleting employee records.
  */
 @RestController
 @RequestMapping("/api/employees")
@@ -27,8 +28,8 @@ public class EmployeeController {
     /**
      * Creates a new employee record.
      *
-     * @param employeeDTO The data transfer object containing employee details.
-     * @return ResponseEntity containing the created employee or an error message.
+     * @param employeeDTO The employee data transfer object containing form details.
+     * @return ResponseEntity containing the saved employee or error message.
      */
     @PostMapping
     public ResponseEntity<?> createEmployee(@Valid @RequestBody EmployeeDTO employeeDTO) {

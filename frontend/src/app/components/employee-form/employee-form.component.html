@@ -133,21 +133,25 @@
             </small>
           </div>
           <div class="col form-group">
-            <label>City</label>
-            <input type="text" [(ngModel)]="employee.city" (keypress)="validateAlphaInput($event)" (blur)="capitalizeField('city')" name="city" class="form-control" required #city="ngModel">
-            <small class="form-text text-muted">Example: Mumbai</small>
-            <div *ngIf="city.invalid && (city.dirty || city.touched)" class="text-danger">
-              City is required.
+            <label>State</label>
+            <select [(ngModel)]="employee.state" name="state" class="form-control" required #state="ngModel" (change)="onStateChange()">
+              <option value="" disabled selected>Select State</option>
+              <option *ngFor="let s of states" [value]="s">{{s}}</option>
+            </select>
+            <div *ngIf="state.invalid && (state.dirty || state.touched)" class="text-danger">
+              State is required.
             </div>
           </div>
         </div>
 
         <div class="form-group">
-          <label>State</label>
-          <input type="text" [(ngModel)]="employee.state" (keypress)="validateAlphaInput($event)" (blur)="capitalizeField('state')" name="state" class="form-control" required #state="ngModel">
-          <small class="form-text text-muted">Example: Maharashtra</small>
-          <div *ngIf="state.invalid && (state.dirty || state.touched)" class="text-danger">
-            State is required.
+          <label>City</label>
+          <select [(ngModel)]="employee.city" name="city" class="form-control" required #city="ngModel" [disabled]="!employee.state">
+            <option value="" disabled selected>Select City</option>
+            <option *ngFor="let c of cities" [value]="c">{{c}}</option>
+          </select>
+          <div *ngIf="city.invalid && (city.dirty || city.touched)" class="text-danger">
+            City is required.
           </div>
         </div>
       </div>
@@ -208,11 +212,14 @@
         <div *ngFor="let rel of employee.familyRelations; let i = index; trackBy: trackByIndex" class="form-group">
           <label *ngIf="i === 0">Relation (Self)</label>
           <label *ngIf="i > 0">Family Member {{ i + 1 }} Relation</label>
-          <input type="text" [(ngModel)]="employee.familyRelations[i]" (keypress)="validateAlphaInput($event)" (blur)="capitalizeArrayItem('familyRelations', i)" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'" required #relInput="ngModel">
-          <small class="form-text text-muted" *ngIf="!(i === 0 && employee.familyRelations[0] === 'Me')">Example: Father</small>
+          <input type="text" [(ngModel)]="employee.familyRelations[i]" (keypress)="validateAlphaInput($event)" (blur)="capitalizeArrayItem('familyRelations', i)" name="familyRelation{{i}}" class="form-control" [readonly]="i === 0 && employee.familyRelations[0] === 'Me'" required placeholder="e.g. Elder Sister, Father" #relInput="ngModel">
+          <small class="form-text text-muted" *ngIf="!(i === 0 && employee.familyRelations[0] === 'Me')">Specify Elder/Younger for siblings. Example: Elder Sister, Father</small>
           <div *ngIf="relInput.invalid && (relInput.dirty || relInput.touched)" class="text-danger">
             Relation is required.
           </div>
+        </div>
+        <div class="text-danger" *ngIf="duplicateRelationError">
+          {{ duplicateRelationError }}
         </div>
 
         <div class="row">
@@ -247,6 +254,9 @@
           <small class="form-text text-muted">Example: Leadership, Communication</small>
           <div *ngIf="(nonTech1.invalid && (nonTech1.dirty || nonTech1.touched)) || (nonTech2.invalid && (nonTech2.dirty || nonTech2.touched))" class="text-danger">
             Both interpersonal skills are required.
+          </div>
+          <div class="text-danger" *ngIf="duplicateSkillError">
+            {{ duplicateSkillError }}
           </div>
         </div>
       </div>

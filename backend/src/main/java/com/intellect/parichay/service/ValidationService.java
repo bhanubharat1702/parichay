@@ -22,28 +22,40 @@ import com.intellect.parichay.dto.CharacterValidationResponse;
 import com.intellect.parichay.model.FictionalCharacter;
 import com.intellect.parichay.repository.FictionalCharacterRepository;
 
+/**
+ * Service for handling AI-based validation and correction tasks.
+ * Uses OpenRouter API to interact with LLMs (e.g., Mistral, Gemma).
+ */
 @Service
 public class ValidationService {
-
-    private final FictionalCharacterRepository repository;
-    private final RestTemplate restTemplate;
-    private final ObjectMapper objectMapper;
 
     @Value("${openrouter.api.key}")
     private String apiKey;
 
     @Value("${openrouter.api.url}")
     private String apiUrl;
-
+    
     @Value("${openrouter.model}")
     private String apiModel;
 
-    public ValidationService(FictionalCharacterRepository repository) {
+    private final RestTemplate restTemplate;
+    private final ObjectMapper objectMapper;
+    private final FictionalCharacterRepository repository;
+
+    public ValidationService(RestTemplate restTemplate, ObjectMapper objectMapper, FictionalCharacterRepository repository) {
+        this.restTemplate = restTemplate;
+        this.objectMapper = objectMapper;
         this.repository = repository;
-        this.restTemplate = new RestTemplate();
-        this.objectMapper = new ObjectMapper();
     }
 
+    /**
+     * Checks if a character name is fictional using a database cache and AI fallback.
+     * Also checks the grammar of the provided reason.
+     *
+     * @param name The character name.
+     * @param reason The reason provided by the user.
+     * @return A response object containing the status (FICTIONAL/NOT_FICTIONAL) and grammar suggestions.
+     */
     public CharacterValidationResponse validateCharacter(String name, String reason) {
         String trimmedName = name.trim();
         String grammarSuggestion = null;
@@ -91,37 +103,64 @@ public class ValidationService {
         }
     }
 
+    /**
+     * Corrects the grammar and punctuation of the provided text.
+     * Ensures the meaning is preserved and only the corrected text is returned.
+     *
+     * @param text The input text to correct.
+     * @return The corrected text, or the original text if correction fails.
+     */
     public String correctText(String text) {
         if (text == null || text.trim().isEmpty()) {
             return text;
         }
         
         try {
-            String prompt = "Correct the grammar and punctuation of the following sentence.\nDo not change the meaning.\nReturn ONLY the corrected sentence text.\nDo not add any explanations, notes, assumptions, or parentheses.\nSentence: \"" + text + "\"";
+            String prompt = "You are a strict grammar correction tool.\n" +
+                            "Task: Correct the grammar and punctuation of the provided text.\n" +
+                            "Constraint 1: Do NOT change the meaning.\n" +
+                            "Constraint 2: Output ONLY the corrected text. NO explanations. NO notes. NO parentheses.\n" +
+                            "Constraint 3: If the sentence is already correct, return it as is.\n" +
+                            "Input: \"" + text + "\"";
+            
             String content = callAi(prompt);
             
             if (content != null) {
                 String trimmed = content.trim();
-                // Remove quotes if the AI wraps the output in quotes
+                
+                // Remove quotes if wrapped
                 if (trimmed.startsWith("\"") && trimmed.endsWith("\"") && trimmed.length() > 1) {
                     trimmed = trimmed.substring(1, trimmed.length() - 1);
                 }
-                // Also remove "Sentence: " prefix if AI echoes it
+                
+                // Remove "Sentence: " prefix
                 if (trimmed.startsWith("Sentence: ")) {
                     trimmed = trimmed.substring(10).trim();
                 }
-                // Remove any parenthetical comments at the end if AI still adds them
-                if (trimmed.contains("(") && trimmed.endsWith(")")) {
-                    // This is risky if the user's sentence actually has parentheses, but for this specific issue it helps.
-                    // Better to rely on the prompt first.
-                    // Let's just trust the prompt for now.
+                
+                // Remove everything after the first newline if it looks like a note
+                if (trimmed.contains("\n")) {
+                    String[] lines = trimmed.split("\n");
+                    // Usually the first line is the sentence
+                    if (lines.length > 0 && !lines[0].trim().isEmpty()) {
+                        trimmed = lines[0].trim();
+                    }
                 }
+                
+                // Remove specific patterns like (Note: ...) or Note: ...
+                if (trimmed.contains("(Note:")) {
+                    trimmed = trimmed.substring(0, trimmed.indexOf("(Note:")).trim();
+                }
+                if (trimmed.contains("Note:")) {
+                    trimmed = trimmed.substring(0, trimmed.indexOf("Note:")).trim();
+                }
+
                 return trimmed;
             }
-            return text; // Fallback to original
+            return text; 
         } catch (Exception e) {
             System.err.println("Grammar correction failed: " + e.getMessage());
-            return text; // Fallback to original
+            return text; 
         }
     }
 

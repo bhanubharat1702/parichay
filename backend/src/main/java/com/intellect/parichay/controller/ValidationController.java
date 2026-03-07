@@ -9,6 +9,10 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Controller for handling validation and AI-related operations.
+ * Provides endpoints for character validation and grammar correction.
+ */
 @RestController
 @RequestMapping("/api")
 @CrossOrigin(origins = "*")
@@ -21,10 +25,11 @@ public class ValidationController {
     }
 
     /**
-     * Validates a fictional character based on name and reason.
+     * Validates a fictional character based on name and reason using AI.
+     * Checks if the character is widely recognized as fictional.
      *
      * @param request The request containing the character name and the user's reason for choosing it.
-     * @return ResponseEntity containing the validation result (status and reason).
+     * @return ResponseEntity containing the validation result (FICTIONAL/NOT_FICTIONAL/ERROR) and grammar suggestions.
      */
     @PostMapping("/validate-character")
     public ResponseEntity<CharacterValidationResponse> validateCharacter(@Valid @RequestBody CharacterValidationRequest request) {
@@ -34,6 +39,13 @@ public class ValidationController {
         return ResponseEntity.ok(response);
     }
 
+    /**
+     * Corrects the grammar and punctuation of a given text using AI.
+     * Designed to improve user input for specific form fields without changing the meaning.
+     *
+     * @param request The request containing the text to be corrected.
+     * @return ResponseEntity containing the corrected text.
+     */
     @PostMapping("/correct-grammar")
     public ResponseEntity<GrammarCorrectionResponse> correctGrammar(@Valid @RequestBody GrammarCorrectionRequest request) {
         String corrected = validationService.correctText(request.getText());
